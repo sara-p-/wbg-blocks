@@ -4,7 +4,11 @@
  */
 
 $wbg-mega-menu-breakpoint: 782px;
-$header-height: 144px;
+// $wbg-mega-menu-breakpoint: 973px;
+$header-height: 112px;
+$panel-position: 100px;
+$header-height--mobile: 82px;
+$admin-bar-height: 32px;
 
 .wbg-mega-menu {
 	// Header Button space (because the toggle itself is position: absolute)
@@ -46,30 +50,29 @@ $header-height: 144px;
 .wbg-mega-menu__panel {
 	z-index: -1;
 	position: fixed;
-	top: $header-height;
+	top: $panel-position;
 	left: 0;
 	right: 0;
-	// transform: translateY(-100%);
-	height: calc(100vh - $header-height);
+	height: calc(100vh - $panel-position);
 	overflow-y: scroll;
 	background: var(--wp--preset--color--dark-green);
 	transform: translateY(calc(-100% - $header-height));
-	// Hidden state: visibility removes it from the tab order and a11y tree
-	// while still allowing a transition.
-	// visibility: hidden;
-
 	transition: transform 450ms ease;
 
 	&.is-open {
-		// visibility: visible;
 		transform: translateY(0%);
-		// transition:
-		// 	opacity 0.2s ease,
-		// 	visibility 0s linear 0s;
 	}
 
 	&:focus {
 		outline: none;
+	}
+}
+
+// different height when logged in
+.wp-admin {
+	.wbg-mega-menu__panel {
+		top: calc($header-height + $admin-bar-height);
+		height: calc(100vh - $header-height - $admin-bar-height);
 	}
 }
 
@@ -99,6 +102,8 @@ $header-height: 144px;
 		position: fixed;
 		inset: 0;
 		max-height: none;
+		top: $header-height--mobile;
+		height: calc(100vh - $header-height--mobile);
 	}
 
 	html.wbg-mega-menu-is-open {
@@ -106,8 +111,9 @@ $header-height: 144px;
 	}
 
 	.wbg-mega-menu {
+		width: 86px;
 		&__toggle.wp-element-button {
-			top: -10px;
+			top: 9px;
 			height: 76px;
 			width: 76px;
 			font-size: 11px;
@@ -125,51 +131,4 @@ $header-height: 144px;
 	.wbg-mega-menu__panel.is-open {
 		transition: none;
 	}
-}
-
-// Mega Menu Nav Items
-.wbg-mega-menu
-	.wp-block-navigation
-	.has-child
-	.wp-block-navigation__submenu-container {
-	box-shadow: none;
-	border: none;
-}
-
-.wbg-mega-menu
-	.wp-block-navigation
-	.has-child
-	.wp-block-navigation__submenu-container
-	> .wp-block-navigation-item
-	> .wp-block-navigation-item__content {
-	font-size: clamp(1.13rem, calc(1.057rem + 0.341vw), 1.31rem);
-	padding: 0.5rem;
-	padding-left: clamp(0rem, calc(-5.825rem + 11.933vw), 3.125rem);
-	font-family: var(--wp--preset--font-family--inter);
-	letter-spacing: -0.231px;
-	font-style: normal;
-}
-
-/* Parent Nav Item in the Mega Menu */
-.wbg-mega-menu:has(.wp-block-navigation-submenu__toggle[aria-expanded="true"])
-	.wp-block-navigation
-	.wp-block-navigation-item {
-	flex-wrap: wrap;
-	/* Child submenu in the mega menu */
-	& .wp-block-navigation__submenu-container {
-		flex-basis: 100%;
-		position: relative;
-	}
-}
-
-.wbg-mega-menu
-	nav
-	ul:not(.wp-block-navigation__submenu-container)
-	> li.wp-block-navigation-item {
-	/* letter-spacing: -2.892px; */
-}
-
-/* Child submenu in the mega menu */
-.wbg-mega-menu nav {
-	line-height: 1;
 }

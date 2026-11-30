@@ -31,21 +31,21 @@
 		margin: 0;
 		color: inherit;
 	}
-	&__text {
+
+	// Paragraphs, headings and buttons.
+	&__inner-blocks {
 		width: 100%;
-		max-width: 650px;
-	}
-	&__buttons {
-		width: 100%;
-		.wp-block-buttons {
-			width: 100%;
+		max-width: 630px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--wp--preset--spacing--24);
+
+		> * {
+			margin-block: 0;
 		}
 	}
 
-	&.font-size--large #{$self}__text {
-		max-width: 920px;
-		font-size: var(--wp--preset--font-size--heading-five);
-		line-height: clamp(25px, calc(12.333px + 2.639vw), 44px);
-		font-weight: 350;
+	&.content-width--wide #{$self}__inner-blocks {
+		max-width: 875px;
 	}
 }

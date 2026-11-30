@@ -12,10 +12,15 @@
 		"viewportWidth": 1200,
 		"attributes": {
 			"subheading": "Subheading here",
-			"heading": "Heading Goes Here",
-			"text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris bibendum massa sed eros vestibulum, at congue sapien scelerisque. Cras sagittis porta neque et consequat. Praesent congue nec erat a luctus."
+			"heading": "Heading Goes Here"
 		},
 		"innerBlocks": [
+			{
+				"name": "core/paragraph",
+				"attributes": {
+					"content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris bibendum massa sed eros vestibulum, at congue sapien scelerisque. Cras sagittis porta neque et consequat. Praesent congue nec erat a luctus."
+				}
+			},
 			{
 				"name": "core/buttons",
 				"attributes": {
@@ -62,20 +67,16 @@
 			"type": "string",
 			"default": "dark-green"
 		},
-		"textSize": {
+		"contentWidth": {
 			"type": "string",
-			"enum": ["normal", "large"],
-			"default": "normal"
+			"enum": ["standard", "wide"],
+			"default": "standard"
 		},
 		"subheading": {
 			"type": "string",
 			"default": ""
 		},
 		"heading": {
-			"type": "string",
-			"default": ""
-		},
-		"text": {
 			"type": "string",
 			"default": ""
 		}

@@ -250,13 +250,38 @@ export default function Edit({
 				</div>
 
 				{slideCount > 1 && (
-					<div className="wbg-slider-block__dots" aria-hidden="true">
-						{Array.from({ length: slideCount }, (_, i) => (
-							<span
-								key={i}
-								className={`wbg-slider-block__dot${0 === i ? " is-active" : ""}`}
-							/>
-						))}
+					<div className="wbg-slider-block__controls" aria-hidden="true">
+						<div className="wbg-slider-block__dots">
+							{Array.from({ length: slideCount }, (_, i) => (
+								<span
+									key={i}
+									className={`wbg-slider-block__dot${0 === i ? " is-active" : ""}`}
+								/>
+							))}
+						</div>
+
+						{/* Look-only preview of the front end's Play/Pause button. */}
+						{"autoplay" === autoplay && (
+							<span className="wbg-slider-block__toggle">
+								<svg
+									className="wbg-slider-block__toggle-icon"
+									viewBox="0 0 24 24"
+									focusable="false"
+								>
+									<rect x="5" y="4" width="4" height="16" fill="currentColor" />
+									<rect
+										x="15"
+										y="4"
+										width="4"
+										height="16"
+										fill="currentColor"
+									/>
+								</svg>
+								<span className="wbg-slider-block__toggle-label">
+									{__("Pause", "wbg-blocks")}
+								</span>
+							</span>
+						)}
 					</div>
 				)}
 

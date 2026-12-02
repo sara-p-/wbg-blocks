@@ -2,13 +2,16 @@
 /**
  * Slide - Block - Post: front-end render.
  *
- * Shows ONE post: the newest published Event. The parent slider
- * (wbg-slider-block-post) will take over the query later and pass each
- * post in.
+ * Shows ONE post, passed in by the parent Slider - Block - Post through
+ * block context (postId / postType). The parent runs the query and renders
+ * this block once per post; this file only reads the post it's given.
+ *
+ * In the editor, ServerSideRender sends the post as `post_id`, and WP turns
+ * that into the same postId context.
  *
  * Field mapping (ACF field name -> slide part):
- * - date, time            -> meta column, h3: "date | time"
- * - price, member_price   -> meta column: "price Non-Members | member_price Members"
+ * - date, time            -> meta column, h3.fake--h5: date / time on separate lines
+ * - price, member_price   -> meta column, p.fake--h5: "price Non-Members" / "member_price Members" on separate lines
  * - button_1, button_2    -> meta column, buttons (ACF Link fields, Link Array)
  * - Post title            -> content column, h2 heading
  * - description           -> content column, text
@@ -22,30 +25,27 @@
  */
 
 /*
- * Query: newest published Event.
+ * Post: from block context.
  * ------------------------------------------------------------------------ */
 
-$wbg_query_args = apply_filters(
-	'wbg_slide_block_post_query_args',
-	array(
-		'post_type'           => 'event',
-		'post_status'         => 'publish',
-		'posts_per_page'      => 1,
-		'orderby'             => 'date',
-		'order'               => 'DESC',
-		'ignore_sticky_posts' => true,
-		'no_found_rows'       => true,
-		'fields'              => 'ids',
-	),
-	$attributes,
-	$block
-);
+// Same filter the parent slider uses for its Post type option.
+$wbg_post_types = (array) apply_filters( 'wbg_slider_block_post_post_types', array( 'event', 'program', 'class' ) );
 
-$wbg_post_ids = get_posts( $wbg_query_args );
-if ( empty( $wbg_post_ids ) ) {
-	return; // Nothing to show. The editor shows its "No published Events" placeholder.
+$wbg_post_id = isset( $block->context['postId'] ) ? absint( $block->context['postId'] ) : 0;
+$wbg_post    = $wbg_post_id ? get_post( $wbg_post_id ) : null;
+
+// Only a published Event / Program / Class. This also skips the extra copy WP
+// renders as the parent's $content before the parent runs its query (that
+// copy gets the page's own ID).
+if (
+	! $wbg_post instanceof WP_Post
+	|| 'publish' !== $wbg_post->post_status
+	|| ! in_array( $wbg_post->post_type, $wbg_post_types, true )
+) {
+	return;
 }
-$wbg_post_id = (int) $wbg_post_ids[0];
+
+$wbg_post_id = $wbg_post->ID;
 
 /*
  * Helpers.
@@ -115,10 +115,13 @@ if ( $wbg_has_text( $wbg_text ) && false === stripos( $wbg_text, '<p' ) ) {
 }
 
 /*
- * Meta lines: "date | time" and "price Non-Members | member_price Members".
+ * Meta: date, time, price and member price, each on its own line
+ * (each span is display: block in style.scss).
  * ------------------------------------------------------------------------ */
 
-$wbg_sep = ' <span class="wbg-slide-block-post__sep" aria-hidden="true">|</span> ';
+// Between the spans. Not seen (the spans stack), but keeps the words apart
+// for screen readers and copy/paste.
+$wbg_sep = ' ';
 
 $wbg_line_datetime = array();
 if ( $wbg_has_text( $wbg_date ) ) {
@@ -168,13 +171,13 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes( $wbg_wrapper_args );
       <?php if ( $wbg_line_datetime || $wbg_line_pricing ) : ?>
       <div class="wbg-slide-block-post__meta">
         <?php if ( $wbg_line_datetime ) : ?>
-        <h3 class="wp-block-heading wbg-slide-block-post__meta-line wbg-slide-block-post__datetime">
+        <h3 class="wbg-slide-block-post__meta-line wbg-slide-block-post__datetime fake--h5">
           <?php echo implode( $wbg_sep, $wbg_line_datetime ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>
         </h3>
         <?php endif; ?>
 
         <?php if ( $wbg_line_pricing ) : ?>
-        <p class="wbg-slide-block-post__meta-line wbg-slide-block-post__pricing">
+        <p class="wbg-slide-block-post__meta-line wbg-slide-block-post__pricing fake--h5">
           <?php echo implode( $wbg_sep, $wbg_line_pricing ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>
         </p>
         <?php endif; ?>

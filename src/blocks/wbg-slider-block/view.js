@@ -1,4 +1,12 @@
 // WBG - Slider - Block
+//
+// Autoplay (WCAG 2.2.2)
+// - A visible Play/Pause button is always available while autoplay is on.
+// - Hover, focus inside the slider, a hidden tab or the slider being
+//   off-screen pause it for a moment; it resumes afterwards.
+// - Clicking an arrow or dot, touching a slide or scrolling sideways stops
+//   it, and the button switches to Play so the user can start it again.
+// - Users who prefer reduced motion start with it stopped (button on Play).
 
 const AUTOPLAY_DELAY = 6000; // ms between slides.
 const STATUS_DELAY = 400; // ms to wait before announcing a slide change.
@@ -31,6 +39,8 @@ function initSlider(root) {
 	const nextButton = root.querySelector("[data-wbg-slider-next]");
 	const dots = Array.from(root.querySelectorAll("[data-wbg-slider-dot]"));
 	const status = root.querySelector("[data-wbg-slider-status]");
+	const toggle = root.querySelector("[data-wbg-slider-toggle]");
+	const toggleLabel = toggle?.querySelector("[data-wbg-slider-toggle-label]");
 	const statusTemplate =
 		root.dataset.statusTemplate || "Slide {current} of {total}";
 
@@ -145,6 +155,17 @@ function initSlider(root) {
 		}
 
 		root.classList.toggle("is-autoplaying", shouldRun);
+
+		// The button shows the user's choice (playing / stopped), not the
+		// short pauses from hover and focus.
+		if (toggle) {
+			toggle.toggleAttribute("data-wbg-slider-playing", !stopped);
+			if (toggleLabel) {
+				toggleLabel.textContent = stopped
+					? toggle.dataset.labelPlay || "Play"
+					: toggle.dataset.labelPause || "Pause";
+			}
+		}
 	};
 
 	// Temporary: hover, focus, tab hidden, scrolled off-screen.
@@ -157,9 +178,14 @@ function initSlider(root) {
 		syncAutoplay();
 	};
 
-	// Permanent: any deliberate interaction with the slider.
+	// Until the user presses Play: any deliberate interaction with the slider.
 	const stop = () => {
 		stopped = true;
+		syncAutoplay();
+	};
+
+	const play = () => {
+		stopped = false;
 		syncAutoplay();
 	};
 
@@ -187,6 +213,14 @@ function initSlider(root) {
 		},
 		{ passive: true },
 	);
+
+	toggle?.addEventListener("click", () => {
+		if (stopped) {
+			play();
+		} else {
+			stop();
+		}
+	});
 
 	prevButton?.addEventListener("click", () => {
 		stop();
@@ -239,8 +273,16 @@ function initSlider(root) {
 		{ passive: true },
 	);
 
-	// Focus anywhere in the block pauses; leaving the block resumes.
-	root.addEventListener("focusin", () => pause("focus"));
+	// Focus anywhere in the block pauses; leaving the block resumes. Focus on
+	// the Play/Pause button doesn't count, so pressing Play starts it straight
+	// away.
+	root.addEventListener("focusin", (event) => {
+		if (toggle?.contains(event.target)) {
+			resume("focus");
+		} else {
+			pause("focus");
+		}
+	});
 	root.addEventListener("focusout", (event) => {
 		if (!root.contains(event.relatedTarget)) {
 			resume("focus");

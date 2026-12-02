@@ -186,13 +186,38 @@ $chevron_next = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><
   </div>
 
   <?php if ( $has_controls ) : ?>
-  <div class="wbg-slider-block__dots" role="group" aria-label="<?php esc_attr_e( 'Choose a slide', 'wbg-blocks' ); ?>">
-    <?php for ( $i = 1; $i <= $slide_count; $i++ ) : ?>
-    <button type="button" class="wbg-slider-block__dot" aria-controls="<?php echo esc_attr( $track_id ); ?>"
-      <?php /* translators: %d: slide number. */ ?>
-      aria-label="<?php echo esc_attr( sprintf( __( 'Go to slide %d', 'wbg-blocks' ), $i ) ); ?>"
-      <?php echo 1 === $i ? 'aria-current="true"' : ''; ?> data-wbg-slider-dot></button>
-    <?php endfor; ?>
+  <div class="wbg-slider-block__controls">
+    <div class="wbg-slider-block__dots" role="group"
+      aria-label="<?php esc_attr_e( 'Choose a slide', 'wbg-blocks' ); ?>">
+      <?php for ( $i = 1; $i <= $slide_count; $i++ ) : ?>
+      <button type="button" class="wbg-slider-block__dot" aria-controls="<?php echo esc_attr( $track_id ); ?>"
+        <?php /* translators: %d: slide number. */ ?>
+        aria-label="<?php echo esc_attr( sprintf( __( 'Go to slide %d', 'wbg-blocks' ), $i ) ); ?>"
+        <?php echo 1 === $i ? 'aria-current="true"' : ''; ?> data-wbg-slider-dot></button>
+      <?php endfor; ?>
+    </div>
+
+    <?php if ( $autoplay ) : ?>
+    <?php
+				// Play/pause (WCAG 2.2.2). The visible text is the accessible
+				// name; view.js swaps it between the two labels below.
+				?>
+    <button type="button" class="wbg-slider-block__toggle" aria-controls="<?php echo esc_attr( $track_id ); ?>"
+      data-wbg-slider-toggle data-wbg-slider-playing data-label-pause="<?php esc_attr_e( 'Pause', 'wbg-blocks' ); ?>"
+      data-label-play="<?php esc_attr_e( 'Play', 'wbg-blocks' ); ?>">
+      <svg class="wbg-slider-block__toggle-icon wbg-slider-block__toggle-icon--pause" aria-hidden="true"
+        focusable="false" viewBox="0 0 24 24">
+        <rect x="5" y="4" width="4" height="16" fill="currentColor" />
+        <rect x="15" y="4" width="4" height="16" fill="currentColor" />
+      </svg>
+      <svg class="wbg-slider-block__toggle-icon wbg-slider-block__toggle-icon--play" aria-hidden="true"
+        focusable="false" viewBox="0 0 24 24">
+        <path d="M6 4l14 8-14 8z" fill="currentColor" />
+      </svg>
+      <span class="wbg-slider-block__toggle-label"
+        data-wbg-slider-toggle-label><?php esc_html_e( 'Pause', 'wbg-blocks' ); ?></span>
+    </button>
+    <?php endif; ?>
   </div>
 
   <div class="wbg-slider-block__status" aria-live="polite" aria-atomic="true" data-wbg-slider-status></div>

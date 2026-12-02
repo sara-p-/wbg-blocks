@@ -6,8 +6,10 @@
 	"title": "Slide - Block - Post",
 	"category": "wbg-slides",
 	"icon": "menu",
-	"description": "A block slide that pulls its content and background image from an Event or Program.",
-	"keywords": ["slide", "slider", "background", "event", "program"],
+	"description": "A block slide that shows the Event, Program or Class passed in by the Slider - Block - Post.",
+	"keywords": ["slide", "slider", "background", "event", "program", "class"],
+	"parent": ["wbg-blocks/wbg-slider-block-post"],
+	"usesContext": ["postId", "postType"],
 	"example": {
 		"viewportWidth": 1200
 	},

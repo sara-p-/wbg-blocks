@@ -21,6 +21,9 @@
 $wbg-sbp-height: clamp(34.0625rem, 32.25rem + 7.7348vw, 38.4375rem);
 $wbg-sbp-breakpoint: 782px; // WP's standard mobile/desktop breakpoint.
 
+// Rounded corners.
+$wbg-sbp-radius: 24px;
+
 // Shown behind the featured image, and on its own when there isn't one.
 $wbg-sbp-background-color: var(--wp--preset--color--dark-green);
 
@@ -34,7 +37,9 @@ $wbg-sbp-column-gap: clamp(2rem, 6vw, 5rem);
 
 // Spacing.
 $wbg-sbp-padding: clamp(1.5rem, 4vw, 3rem);
-$wbg-sbp-meta-gap: 0.25rem; // Between the date/time line and the price line.
+$wbg-sbp-meta-gap: 0; // Between the date/time group and the price group (each item has its own margin).
+$wbg-sbp-meta-item-spacing: 12px; // Below each date, time and price.
+$wbg-sbp-meta-font-size: 1.125rem; // 18px. Date, time and prices.
 $wbg-sbp-col-gap: var(--wp--preset--spacing--30, 1.5rem); // Inside each column.
 $wbg-sbp-text-gap: var(
 	--wp--style--block-gap,
@@ -44,8 +49,6 @@ $wbg-sbp-button-gap: var(
 	--wp--preset--spacing--20,
 	0.75rem
 ); // Between the two buttons.
-
-$wbg-sbp-price-font-weight: 600; // Matches the Curve - Post meta lines.
 
 /* ---------------------------------------------------------------------- */
 /* Block                                                                  */
@@ -61,7 +64,8 @@ $wbg-sbp-price-font-weight: 600; // Matches the Curve - Post meta lines.
 	max-width: var(--wp--style--global--wide-size);
 	height: $wbg-sbp-height;
 	margin-inline: auto;
-	overflow: hidden;
+	overflow: hidden; // Also clips the background image to the rounded corners.
+	border-radius: $wbg-sbp-radius;
 	color: $wbg-sbp-text-color;
 
 	// The featured image is set as this div's background-image in render.php.
@@ -131,21 +135,24 @@ $wbg-sbp-price-font-weight: 600; // Matches the Curve - Post meta lines.
 		gap: $wbg-sbp-meta-gap;
 	}
 
-	&__meta-line {
+	// The theme's fake--h5 class sets the type for these lines; only the
+	// size, margin and color are set here. The extra class beats the
+	// theme's .fake--h5 font size.
+	& &__meta-line {
 		margin: 0;
+		font-size: $wbg-sbp-meta-font-size;
+		color: inherit;
 	}
 
-	&__pricing {
-		font-weight: $wbg-sbp-price-font-weight;
-	}
-
-	// In the narrow column, wrap between items, never inside one
-	// ("$10 Non-Members |" / "Free Members", not "Free" / "Members").
+	// Date, time, price and member price each on their own line.
 	&__date,
 	&__time,
 	&__price,
 	&__member-price {
-		white-space: nowrap;
+		display: block;
+		margin-bottom: $wbg-sbp-meta-item-spacing;
+		line-height: 1;
+		text-transform: uppercase;
 	}
 
 	&__buttons {

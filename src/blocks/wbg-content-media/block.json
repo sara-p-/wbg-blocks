@@ -1,0 +1,85 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-content-media",
+	"version": "0.1.0",
+	"title": "Content - Media",
+	"category": "wbg-content",
+	"icon": "format-video",
+	"description": "A full-width section that holds an image, video, shortcode or custom HTML, in a standard (wide) or extra-wide column.",
+	"keywords": [
+		"content",
+		"media",
+		"image",
+		"video",
+		"embed",
+		"shortcode",
+		"html"
+	],
+	"allowedBlocks": ["core/image", "core/video", "core/shortcode", "core/html"],
+	"example": {
+		"viewportWidth": 1400,
+		"attributes": {
+			"contentWidth": "standard"
+		},
+		"innerBlocks": [
+			{
+				"name": "core/image",
+				"attributes": {
+					"url": "/wp-content/uploads/2026/12/placeholder-image.webp",
+					"alt": "",
+					"sizeSlug": "full"
+				}
+			}
+		]
+	},
+	"attributes": {
+		"contentWidth": {
+			"type": "string",
+			"enum": ["standard", "wide"],
+			"default": "standard"
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"anchor": true,
+		"color": {
+			"background": true,
+			"text": false,
+			"gradients": false,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true
+			}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

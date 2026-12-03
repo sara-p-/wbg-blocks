@@ -1,0 +1,152 @@
+/**
+ * WBG Content - Media – front-end + editor styles.
+ *
+ * Layout
+ * - The block is .alignfull. Its background (color and image) runs edge
+ *   to edge, and its top/bottom padding comes from the native controls.
+ * - __wrapper holds the inner blocks (image, video, shortcode, HTML):
+ *   - Standard: WP wide width (theme.json settings.layout.wideSize).
+ *   - .content--wide: theme.json settings.custom.layout.extra-wide.
+ *   Both have WP root padding left and right.
+ *
+ * Inner blocks are stacked with the WP block gap, the same way core's
+ * flow layout does it, and media is sized to fill the wrapper.
+ *
+ * Editor only: the empty "+" placeholder and the "×" remove button.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Settings                                                               */
+/* ---------------------------------------------------------------------- */
+
+// Fallbacks, used only if theme.json doesn't set these.
+$wbg-cm-wide-fallback: 1200px;
+$wbg-cm-extra-wide-fallback: 1440px;
+$wbg-cm-pad-fallback: 24px;
+$wbg-cm-gap-fallback: 1.5rem;
+
+// Editor only.
+$wbg-cm-editor-empty-height: 240px; // Height of the empty "+" placeholder.
+$wbg-cm-editor-remove-offset: 8px; // Inset of the "×" button.
+
+/* ---------------------------------------------------------------------- */
+/* Block                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.wbg-content-media {
+	--wbg-cm-pad-left: var(
+		--wp--style--root--padding-left,
+		#{$wbg-cm-pad-fallback}
+	);
+	--wbg-cm-pad-right: var(
+		--wp--style--root--padding-right,
+		#{$wbg-cm-pad-fallback}
+	);
+	--wbg-cm-width: var(--wp--style--global--wide-size, #{$wbg-cm-wide-fallback});
+
+	position: relative;
+	box-sizing: border-box;
+
+	// Wide: the extra-wide width from theme.json custom settings.
+	&.content--wide {
+		--wbg-cm-width: var(
+			--wp--custom--layout--extra-wide,
+			#{$wbg-cm-extra-wide-fallback}
+		);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Wrapper                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__wrapper {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--wbg-cm-width);
+		margin-inline: auto;
+		padding-inline: var(--wbg-cm-pad-left) var(--wbg-cm-pad-right);
+
+		// Stack the inner blocks with the WP block gap.
+		> * {
+			margin-block: 0;
+		}
+
+		> * + * {
+			margin-block-start: var(--wp--style--block-gap, #{$wbg-cm-gap-fallback});
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Media                                                              */
+	/* ------------------------------------------------------------------ */
+
+	// Media fills the wrapper and never overflows it.
+	&__wrapper img,
+	&__wrapper video,
+	&__wrapper iframe {
+		display: block;
+		max-width: 100%;
+	}
+
+	&__wrapper .wp-block-image,
+	&__wrapper .wp-block-video {
+		margin-inline: 0;
+
+		img,
+		video {
+			width: 100%;
+			height: auto;
+		}
+	}
+
+	&__wrapper iframe {
+		width: 100%;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Editor only                                                        */
+	/* ------------------------------------------------------------------ */
+
+	// These elements only exist in edit.js.
+	&__editor {
+		position: relative;
+	}
+
+	// Empty: centre WP's native "+" appender in a placeholder box.
+	&__inner.is-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: $wbg-cm-editor-empty-height;
+		outline: 1px dashed currentColor;
+		outline-offset: -1px;
+		opacity: 0.8;
+
+		> .block-list-appender {
+			position: static;
+			margin: 0;
+		}
+	}
+
+	// "×" in the top-right corner of the inner block.
+	&__remove.components-button {
+		position: absolute;
+		top: $wbg-cm-editor-remove-offset;
+		right: $wbg-cm-editor-remove-offset;
+		z-index: 20;
+		color: #1e1e1e;
+		background-color: #fff;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px #1e1e1e;
+
+		svg {
+			fill: currentColor;
+		}
+
+		&:hover,
+		&:focus {
+			color: var(--wp-admin-theme-color, #3858e9);
+			background-color: #fff;
+		}
+	}
+}

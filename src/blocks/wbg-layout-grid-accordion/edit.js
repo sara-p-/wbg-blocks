@@ -32,6 +32,7 @@ const ALLOWED_BLOCKS = [
 	"wbg-blocks/wbg-card-staff",
 	"wbg-blocks/wbg-card-styled",
 	"wbg-blocks/wbg-card-circle",
+	"wbg-blocks/wbg-card-sponsor",
 ];
 
 const COLUMN_OPTIONS = [2, 3, 4];

@@ -1,0 +1,52 @@
+/**
+ * WBG Card Sponsor – front-end + editor styles.
+ *
+ * Fills the width of its grid cell. Heading, image and text are stacked,
+ * centered, with a 48 spacing-preset gap between them.
+ */
+
+.wbg-card-sponsor {
+	$self: &;
+	box-sizing: border-box;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--wp--preset--spacing--48);
+	text-align: center;
+
+	// Gap handles all spacing, so clear default margins on every child
+	// (heading, image figure, text, and the editor's block wrappers).
+	> * {
+		margin-top: 0 !important;
+		margin-bottom: 0 !important;
+	}
+
+	&__heading,
+	&__text {
+		color: inherit;
+	}
+
+	&__heading {
+		width: 100%;
+	}
+
+	// Image (core/image figure).
+	.wp-block-image {
+		max-width: 100%;
+		text-align: center;
+
+		img {
+			display: block;
+			max-width: 100%;
+			height: auto;
+			margin-inline: auto;
+		}
+	}
+
+	&__text {
+		width: 288px;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+}

@@ -1,0 +1,73 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-card-sponsor",
+	"version": "0.1.0",
+	"title": "Card - Sponsor",
+	"category": "wbg-cards",
+	"icon": "awards",
+	"description": "A centered sponsor card with an optional heading, a logo image and optional text.",
+	"keywords": ["card", "sponsor", "logo", "partner"],
+	"example": {
+		"viewportWidth": 400,
+		"attributes": {
+			"backgroundColor": "green",
+			"textColor": "cream",
+			"heading": "Presenting Sponsor",
+			"text": "Thank you to our generous partners for supporting the Garden."
+		},
+		"innerBlocks": [
+			{
+				"name": "core/image",
+				"attributes": {
+					"url": "/wp-content/uploads/2026/12/sponsor-placeholder.png",
+					"alt": ""
+				}
+			}
+		]
+	},
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|24",
+						"bottom": "var:preset|spacing|24",
+						"left": "var:preset|spacing|24",
+						"right": "var:preset|spacing|24"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom", "left", "right"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

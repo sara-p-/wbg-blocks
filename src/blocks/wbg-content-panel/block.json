@@ -1,0 +1,164 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-content-panel",
+	"version": "0.1.0",
+	"title": "Content - Panel",
+	"category": "wbg-content",
+	"icon": "align-pull-left",
+	"description": "Content on the left (subheading, heading, text, image and two buttons) with a Slider - Panel block on the right.",
+	"keywords": ["content", "panel", "phases", "slider", "2-column"],
+	"allowedBlocks": ["wbg-blocks/wbg-slider-panel"],
+	"example": {
+		"viewportWidth": 1400,
+		"attributes": {
+			"heading": "<em>What’s growing</em> next.",
+			"text": "The Gardens are growing by leaps and bounds, with Phase 2 of expansion underway now.",
+			"button1Text": "Explore the Master Plan",
+			"button2Text": "Support the Future"
+		},
+		"innerBlocks": [
+			{
+				"name": "wbg-blocks/wbg-slider-panel",
+				"innerBlocks": [
+					{
+						"name": "wbg-blocks/wbg-slide-panel",
+						"attributes": { "heading": "Phase 1", "subheading": "Complete" },
+						"innerBlocks": [
+							{
+								"name": "core/paragraph",
+								"attributes": { "content": "Beargrass Creek Overlook" }
+							}
+						]
+					},
+					{
+						"name": "wbg-blocks/wbg-slide-panel",
+						"attributes": {
+							"heading": "Phase 2",
+							"subheading": "Coming June 2027"
+						},
+						"innerBlocks": [
+							{
+								"name": "core/paragraph",
+								"attributes": { "content": "Graeser Family Bonsai Garden" }
+							},
+							{
+								"name": "core/paragraph",
+								"attributes": { "content": "Tree Allée" }
+							}
+						]
+					},
+					{
+						"name": "wbg-blocks/wbg-slide-panel",
+						"attributes": { "heading": "Phase 3", "subheading": "Future" },
+						"innerBlocks": [
+							{
+								"name": "core/paragraph",
+								"attributes": { "content": "Details coming soon." }
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"attributes": {
+		"subheading": {
+			"type": "string",
+			"default": ""
+		},
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number"
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"button1Text": {
+			"type": "string",
+			"default": ""
+		},
+		"button1Url": {
+			"type": "string",
+			"default": ""
+		},
+		"button1OpensInNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"button1Nofollow": {
+			"type": "boolean",
+			"default": false
+		},
+		"button2Text": {
+			"type": "string",
+			"default": ""
+		},
+		"button2Url": {
+			"type": "string",
+			"default": ""
+		},
+		"button2OpensInNewTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"button2Nofollow": {
+			"type": "boolean",
+			"default": false
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "cream"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "dark-green"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

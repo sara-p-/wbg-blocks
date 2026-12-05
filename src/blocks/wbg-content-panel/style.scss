@@ -1,0 +1,194 @@
+/**
+ * WBG Content Panel – front-end + editor styles.
+ *
+ * Layout: a full-width block with two pieces inside it.
+ *   __wrapper     – wide-width container (root padding on the sides). Holds
+ *                   __content (max 518px) on the left, vertically centered.
+ *   __placeholder – the Slider - Panel block. On desktop and tablet it's
+ *                   absolutely positioned over the right 50% of the screen
+ *                   and spans the block's full height. At 1120px and
+ *                   below it drops under the content with 24px on each side.
+ *
+ * __content never reaches past the middle of the screen (minus a gap), so it
+ * can't run under the slider.
+ */
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+$wbg-content-panel-content-max-width: 518px;
+
+// Space kept between the content and the slider when side by side.
+$wbg-content-panel-gap: var(--wp--preset--spacing--48, 3rem);
+
+// Side by side: the block is at least this tall (plus its padding), so
+// there's room for the slider beside short content.
+$wbg-content-panel-min-height: 600px;
+
+// Space between the stacked items in the content column.
+$wbg-content-panel-stack-gap: var(--wp--preset--spacing--24, 1.5rem);
+
+// Stacked: space above the slider and on its sides.
+$wbg-content-panel-mobile-slider-gap: var(--wp--preset--spacing--48, 3rem);
+$wbg-content-panel-mobile-inset: 24px;
+
+$wbg-content-panel-image-radius: 24px;
+
+// Button 2 (Outline style): same as theme.json's core/button "outline".
+$wbg-content-panel-outline-color: var(--wp--preset--color--dark-green);
+$wbg-content-panel-outline-border-width: 1px;
+
+// At this width and below, the slider stacks under the content.
+$wbg-content-panel-breakpoint: 1120px;
+
+// ---------------------------------------------------------------------------
+// Block
+// ---------------------------------------------------------------------------
+
+.wbg-content-panel {
+	$self: &;
+
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+
+	&__wrapper {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		min-height: $wbg-content-panel-min-height;
+		max-width: var(--wp--style--global--wide-size, 1200px);
+		margin-inline: auto;
+		padding-inline: var(--wp--style--root--padding-left, 1.5rem)
+			var(--wp--style--root--padding-right, 1.5rem);
+	}
+
+	// The wrapper is centered, so 50% of its inner width ends at the middle
+	// of the screen, where the slider starts.
+	&__content {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: $wbg-content-panel-stack-gap;
+		width: 100%;
+		max-width: min(
+			#{$wbg-content-panel-content-max-width},
+			calc(50% - #{$wbg-content-panel-gap})
+		);
+
+		> * {
+			margin-block: 0 !important;
+		}
+	}
+
+	&__header {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	// Text follows the block's text color.
+	&__subheading,
+	&__heading,
+	&__text {
+		margin: 0;
+		color: inherit;
+	}
+
+	&__image {
+		margin: 0;
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: $wbg-content-panel-image-radius;
+		}
+	}
+
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 0;
+	}
+
+	// Button 2: Outline style. WP only prints theme.json's "outline"
+	// variation CSS for real core Button blocks, so it's repeated here.
+	// Keep in step with styles.blocks.core/button.variations.outline.
+	&__button.is-style-outline > .wp-block-button__link {
+		border: $wbg-content-panel-outline-border-width solid
+			$wbg-content-panel-outline-color;
+		background-color: transparent;
+		color: $wbg-content-panel-outline-color;
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Slider beside the content (wider than 1120px)                       */
+	/* -------------------------------------------------------------------- */
+
+	&__placeholder {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: 45%;
+	}
+
+	// The slider fills the right half, top to bottom. Its circles and
+	// headings scale with the slider's width, since half the screen is
+	// narrower than the slider's own default sizes allow for.
+	#{$self}__placeholder > .wbg-slider-panel {
+		box-sizing: border-box;
+		height: 100%;
+		margin: 0;
+		container-type: inline-size;
+		--wbg-slider-panel-circle-size: clamp(6.25rem, 18.5cqi, 12.75rem);
+
+		.wbg-slide-panel__circle {
+			padding: clamp(0.5rem, 2cqi, 1.5rem);
+		}
+
+		.wbg-slide-panel__heading {
+			font-size: clamp(1.375rem, 4.3cqi, 2.75rem);
+		}
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Stacked (1120px and below)                                           */
+	/* -------------------------------------------------------------------- */
+
+	@media (max-width: $wbg-content-panel-breakpoint) {
+		&__wrapper {
+			display: block;
+			min-height: 0;
+		}
+
+		&__content {
+			max-width: $wbg-content-panel-content-max-width;
+		}
+
+		// Below the content, with the slider's own padding and sizes.
+		&__placeholder {
+			position: static;
+			width: auto;
+			margin-top: $wbg-content-panel-mobile-slider-gap;
+			padding-inline: $wbg-content-panel-mobile-inset;
+		}
+
+		#{$self}__placeholder > .wbg-slider-panel {
+			height: auto;
+			container-type: normal;
+			--wbg-slider-panel-circle-size: 12.75rem;
+
+			.wbg-slide-panel__circle {
+				padding: 1.5rem;
+			}
+
+			.wbg-slide-panel__heading {
+				font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem);
+			}
+		}
+	}
+}

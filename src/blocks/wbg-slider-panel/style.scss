@@ -1,0 +1,169 @@
+/**
+ * WBG Slider Panel – front-end + editor styles.
+ *
+ * Desktop/tablet: three equal columns, one Slide - Panel in each. The
+ * columns have no gap, so the lines beside each circle join up.
+ *
+ * Mobile (max-width: 767px): the track scrolls one full-width slide at a
+ * time, with arrows on either side of the circle.
+ *
+ * The circle size, accent (light-green) and line color are set here and read by the
+ * Slide - Panel styles.
+ */
+
+.wbg-slider-panel {
+	$self: &;
+	--wbg-slider-panel-circle-size: 12.75rem;
+	--wbg-slider-panel-accent: var(--wp--preset--color--light-green, #e1dc52);
+	--wbg-slider-panel-accent-text: var(--wp--preset--color--dark-green, #2b3a2c);
+	--wbg-slider-panel-text: var(--wp--preset--color--cream, #fff);
+	--wbg-slider-panel-line: var(--wbg-slider-panel-text);
+	--wbg-slider-panel-arrow-size: 2.75rem;
+	--wbg-slider-panel-arrow-bg: var(--wp--preset--color--light-green, #e1dc52);
+	--wbg-slider-panel-arrow-color: var(
+		--wp--preset--color--dark-green,
+		var(--wp--preset--color--green, #2b3a2c)
+	);
+
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	border-radius: 24px;
+	color: var(--wbg-slider-panel-text);
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	background-size: cover;
+
+	&__viewport {
+		position: relative;
+	}
+
+	&__track {
+		position: relative; // Slides' offsetLeft is measured from here.
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0;
+		margin: 0;
+	}
+
+	// Higher specificity than the slide block's own rules.
+	#{$self}__track > .wbg-slide-panel {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Arrows (mobile only)                                                 */
+	/* Light-green circles with dark green chevrons, halfway down the block. */
+	/* -------------------------------------------------------------------- */
+
+	&__arrow {
+		display: none;
+		position: absolute;
+		top: 50%;
+		z-index: 2;
+		place-items: center;
+		width: var(--wbg-slider-panel-arrow-size);
+		height: var(--wbg-slider-panel-arrow-size);
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background-color: var(--wbg-slider-panel-arrow-bg);
+		color: var(--wbg-slider-panel-arrow-color);
+		cursor: pointer;
+		transform: translateY(-50%);
+		transition: opacity 0.2s ease;
+
+		svg {
+			width: 50%;
+			height: 50%;
+		}
+
+		// 15px of each arrow hangs outside the block's edge.
+		&--prev {
+			left: -15px;
+		}
+
+		&--next {
+			right: -15px;
+		}
+
+		&[aria-disabled="true"] {
+			opacity: 0.35;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--wbg-slider-panel-arrow-bg);
+			outline-offset: 3px;
+		}
+	}
+
+	// Screen reader only.
+	&__status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Mobile                                                               */
+	/* -------------------------------------------------------------------- */
+
+	@media (max-width: 767px) {
+		// Arrows are placed against the whole block, not the slides.
+		&__viewport {
+			position: static;
+		}
+
+		&__track {
+			display: flex;
+			overflow-x: auto;
+			overflow-y: hidden;
+			overscroll-behavior-x: contain;
+		}
+
+		#{$self}__track > .wbg-slide-panel {
+			flex: 0 0 100%;
+			padding-inline: calc(var(--wbg-slider-panel-arrow-size) + 1.5rem);
+		}
+
+		// One circle per screen, so no connecting lines.
+		.wbg-slide-panel__line {
+			display: none;
+		}
+
+		// Front end only: snapping and a hidden scrollbar.
+		&:not(#{$self}.is-editor) #{$self}__track {
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+
+			> .wbg-slide-panel {
+				scroll-snap-align: center;
+			}
+		}
+
+		// Arrows need view.js; they stay hidden until it has run.
+		&.is-ready #{$self}__arrow {
+			display: grid;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__arrow {
+			transition: none;
+		}
+	}
+}

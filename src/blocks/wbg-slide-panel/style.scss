@@ -1,0 +1,189 @@
+/**
+ * WBG Slide Panel – front-end + editor styles.
+ *
+ * Width comes from the parent Slider - Panel. The circle sits between two
+ * lines that join it to the neighbouring circles; the first slide has no
+ * start line and the last has no end line.
+ *
+ * Inactive slides fade their content to opacity 0 but keep it in the page,
+ * so screen readers still read it. It shows again on the active slide, or
+ * whenever something inside the slide has keyboard focus.
+ */
+
+.wbg-slide-panel {
+	$self: &;
+	--wbg-slide-panel-circle-size: var(--wbg-slider-panel-circle-size, 12.75rem);
+	--wbg-slide-panel-accent: var(
+		--wbg-slider-panel-accent,
+		var(--wp--preset--color--light-green, #e1dc52)
+	);
+	--wbg-slide-panel-accent-text: var(
+		--wbg-slider-panel-accent-text,
+		var(--wp--preset--color--dark-green, #2b3a2c)
+	);
+	--wbg-slide-panel-line: var(--wbg-slider-panel-line, currentColor);
+
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	min-width: 0;
+	margin: 0;
+
+	/* -------------------------------------------------------------------- */
+	/* Circle row                                                           */
+	/* -------------------------------------------------------------------- */
+
+	// Centered so the circle stays in the middle when the lines are hidden
+	// (the slider hides them on mobile).
+	&__circle-row {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+	}
+
+	&__line {
+		flex: 1 1 0;
+		min-width: 0;
+		height: 1px;
+		background-color: var(--wbg-slide-panel-line);
+	}
+
+	// No line off the outside edges of the first and last circles.
+	&:first-child #{$self}__line--start,
+	&:last-child #{$self}__line--end {
+		visibility: hidden;
+	}
+
+	&__circle {
+		position: relative;
+		box-sizing: border-box;
+		display: flex;
+		flex: 0 0 var(--wbg-slide-panel-circle-size);
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: var(--wbg-slide-panel-circle-size);
+		aspect-ratio: 1;
+		padding: 1.5rem;
+		border: 1px solid var(--wbg-slide-panel-line);
+		border-radius: 50%;
+		color: inherit;
+		text-align: center;
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+
+	&__heading {
+		margin: 0;
+		color: inherit;
+		font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem);
+		font-style: italic;
+		line-height: 1.05;
+	}
+
+	&__subheading {
+		margin: 12px 0 0;
+		color: inherit;
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		line-height: 1.2;
+	}
+
+	// Covers the whole circle so it's the hover/click/tap target.
+	&__trigger {
+		position: absolute;
+		inset: -1px;
+		z-index: 1;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid
+				var(--wbg-slider-panel-text, var(--wp--preset--color--cream, #fff));
+			outline-offset: 4px;
+		}
+	}
+
+	// Active: light-green circle, dark-green heading and subheading.
+	&.is-active #{$self}__circle {
+		border-color: var(--wbg-slide-panel-accent);
+		background-color: var(--wbg-slide-panel-accent);
+		color: var(--wbg-slide-panel-accent-text);
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Content                                                              */
+	/* -------------------------------------------------------------------- */
+
+	// The rule above the content is as wide as the circle and lines up with
+	// its left edge. The text inside is at most 183px wide.
+	&__content {
+		box-sizing: border-box;
+		width: var(--wbg-slide-panel-circle-size);
+		max-width: 100%;
+		margin-top: 2.5rem;
+		padding-top: 1.75rem;
+		border-top: 2px solid var(--wbg-slide-panel-accent);
+		text-align: left;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s ease;
+	}
+
+	// Paragraphs keep the theme's normal paragraph styles, except for the
+	// cream color, the 24 spacing between them and the overrides below. A color picked on a
+	// paragraph still wins over cream.
+	&__content-inner {
+		width: 100%;
+		max-width: 183px;
+
+		> p:not(.has-text-color) {
+			color: var(--wp--preset--color--cream, #fff);
+		}
+
+		// Custom overrides of the default paragraph styles.
+		> p {
+			font-size: 14px;
+		}
+
+		// Spacing only between paragraphs: none above the first or below
+		// the last. !important beats the editor's and theme's margins.
+		> * {
+			margin-block: 0 !important;
+		}
+
+		> * + * {
+			margin-block-start: var(--wp--preset--spacing--24) !important;
+		}
+	}
+
+	&.is-active #{$self}__content,
+	&:focus-within #{$self}__content {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	// Editor: content is always visible so it can be edited.
+	&.is-editor #{$self}__content {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__circle,
+		&__content {
+			transition: none;
+		}
+	}
+}

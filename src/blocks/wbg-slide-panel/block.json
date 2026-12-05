@@ -1,0 +1,51 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-slide-panel",
+	"version": "0.1.0",
+	"title": "Slide - Panel",
+	"category": "wbg-sliders",
+	"icon": "marker",
+	"description": "A single panel for the Slider - Panel block: a circle with a heading and subheading, and details below.",
+	"keywords": ["slide", "panel", "phase", "circle"],
+	"parent": ["wbg-blocks/wbg-slider-panel"],
+	"allowedBlocks": ["core/paragraph"],
+	"example": {
+		"attributes": {
+			"heading": "Phase 2",
+			"subheading": "Coming June 2027"
+		},
+		"innerBlocks": [
+			{
+				"name": "core/paragraph",
+				"attributes": {
+					"content": "Graeser Family Bonsai Garden"
+				}
+			},
+			{
+				"name": "core/paragraph",
+				"attributes": {
+					"content": "Tree Allée"
+				}
+			}
+		]
+	},
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"subheading": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

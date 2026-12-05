@@ -1,0 +1,112 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-slider-panel",
+	"version": "0.1.0",
+	"title": "Slider - Panel",
+	"category": "wbg-sliders",
+	"icon": "ellipsis",
+	"description": "Three connected circles. Hovering a circle shows its details. On mobile it becomes a one-at-a-time slider.",
+	"keywords": ["slider", "panel", "phases", "circles", "timeline"],
+	"allowedBlocks": ["wbg-blocks/wbg-slide-panel"],
+	"example": {
+		"viewportWidth": 1200,
+		"attributes": {
+			"backgroundColor": "green"
+		},
+		"innerBlocks": [
+			{
+				"name": "wbg-blocks/wbg-slide-panel",
+				"attributes": {
+					"heading": "Phase 1",
+					"subheading": "Complete"
+				},
+				"innerBlocks": [
+					{
+						"name": "core/paragraph",
+						"attributes": { "content": "Beargrass Creek Overlook" }
+					}
+				]
+			},
+			{
+				"name": "wbg-blocks/wbg-slide-panel",
+				"attributes": {
+					"heading": "Phase 2",
+					"subheading": "Coming June 2027"
+				},
+				"innerBlocks": [
+					{
+						"name": "core/paragraph",
+						"attributes": { "content": "Graeser Family Bonsai Garden" }
+					},
+					{
+						"name": "core/paragraph",
+						"attributes": { "content": "Joe and Debbie Graviss Bonsai House" }
+					},
+					{
+						"name": "core/paragraph",
+						"attributes": { "content": "Tree Allée" }
+					}
+				]
+			},
+			{
+				"name": "wbg-blocks/wbg-slide-panel",
+				"attributes": {
+					"heading": "Phase 3",
+					"subheading": "Future"
+				},
+				"innerBlocks": [
+					{
+						"name": "core/paragraph",
+						"attributes": { "content": "Details coming soon." }
+					}
+				]
+			}
+		]
+	},
+	"attributes": {
+		"backgroundColor": {
+			"type": "string",
+			"default": "green"
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"background": true,
+			"text": false,
+			"__experimentalDefaultControls": {
+				"background": true
+			}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

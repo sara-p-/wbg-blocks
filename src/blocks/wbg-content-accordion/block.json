@@ -41,6 +41,17 @@
 			"type": "string",
 			"enum": ["dark", "light"],
 			"default": "dark"
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|24",
+						"bottom": "var:preset|spacing|24"
+					}
+				}
+			}
 		}
 	},
 	"supports": {

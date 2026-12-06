@@ -1,0 +1,276 @@
+/**
+ * WBG Content - Accordion Styled – front-end + editor styles.
+ *
+ * Layout: a full-width block (with the theme's root padding on the sides)
+ * holding two pieces:
+ *   __media   – the decorative image. Absolutely positioned against the block,
+ *               locked to its top-left corner and pushed up so it overlaps
+ *               the top of the block. Its width is worked out so it ends
+ *               where __placeholder ends, never reaching __content. On
+ *               mobile it has a fixed width and is placed from the top of
+ *               the green box, so it overlaps the box more and pokes out
+ *               above it less. There __content is (nearly) full width and
+ *               may sit over part of the image (the text always paints on top).
+ *   __wrapper – extra-wide rounded box (dark-green / green) with 24px padding
+ *               on the sides and the "76" spacing preset top and bottom.
+ *               Holds __column (centered, max 1131px), which stacks:
+ *                 __header – 2-column grid: __placeholder (left, reserves the
+ *                            image's space) and __content (right, max 600px).
+ *                 __items  – the accordion items.
+ *
+ * Custom properties set inline by edit.js / render.php:
+ *   --wbg-pad-top  block's top padding (for the mobile image position)
+ *
+ * Stacking order:
+ *   The block gets z-index 1 so its image paints over the block above.
+ *   Inside it: __wrapper background → 0 – __media → 1 – __column.
+ *   The wrapper is deliberately NOT positioned, so the image paints on top
+ *   of the green box, while the heading and accordion items (in __column)
+ *   always paint on top of the image.
+ */
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+// Wrapper padding: sides, and top/bottom.
+$wbg-accordion-styled-wrapper-padding-inline: 24px;
+$wbg-accordion-styled-wrapper-padding-block: var(
+	--wp--preset--spacing--76,
+	4.75rem
+);
+
+// Max width of the column inside the wrapper (centered).
+$wbg-accordion-styled-column-max-width: 1131px;
+
+// Max width of the content column (heading + subheading) on desktop/tablet.
+$wbg-accordion-styled-content-max-width: 600px;
+
+// Space between the placeholder and the content column.
+$wbg-accordion-styled-gap: clamp(1.5rem, 3vw, 3rem);
+
+// Smallest space kept for the image on tablet, when the row gets tight.
+$wbg-accordion-styled-placeholder-min: clamp(6rem, 18vw, 12rem);
+
+// The image never gets wider than this (very wide screens).
+$wbg-accordion-styled-image-max-width: 850px;
+
+// How far the image overlaps the top of the block.
+$wbg-accordion-styled-overlap: clamp(1.25rem, 2.5vw, 2.5rem);
+
+// Wrapper corner radius: 75px on desktop, scaling down to 30px on phones.
+$wbg-accordion-styled-radius: clamp(1.875rem, 5.2vw, 4.6875rem);
+
+// Space between the header row and the accordion items.
+$wbg-accordion-styled-section-gap: var(--wp--preset--spacing--60, 3rem);
+
+// Mobile: the wrapper gets this padding all around.
+$wbg-accordion-styled-wrapper-padding-mobile: 24px;
+// Mobile: the heading is (nearly) full width (no placeholder), and the image
+// has its own size. The image may reach a little under the heading there.
+$wbg-accordion-styled-image-width-mobile: clamp(6rem, 30vw, 8rem);
+// Mobile: how far the heading is indented on the image (left) side.
+$wbg-accordion-styled-content-indent-mobile: 24px;
+// Mobile: how far the image pokes out above the top of the green box.
+$wbg-accordion-styled-overlap-mobile: clamp(1.5rem, 8vw, 2.5rem);
+$wbg-accordion-styled-section-gap-mobile: var(--wp--preset--spacing--50, 2rem);
+
+$wbg-accordion-styled-breakpoint: 781px;
+
+// ---------------------------------------------------------------------------
+// Block
+// ---------------------------------------------------------------------------
+
+.wbg-content-accordion-styled {
+	$self: &;
+
+	// Shared measurements. Percentages resolve against the block's full width
+	// wherever they're used (the image measures from the block's edge).
+	--wbg-root-l: var(--wp--style--root--padding-left, 1.5rem);
+	--wbg-root-r: var(--wp--style--root--padding-right, 1.5rem);
+	--wbg-wrapper-w: min(
+		100% - var(--wbg-root-l) - var(--wbg-root-r),
+		var(--wp--custom--layout--extra-wide, 1345px)
+	);
+	--wbg-column-w: min(
+		var(--wbg-wrapper-w) - 2 * #{$wbg-accordion-styled-wrapper-padding-inline},
+		#{$wbg-accordion-styled-column-max-width}
+	);
+	--wbg-gap: #{$wbg-accordion-styled-gap};
+	--wbg-placeholder-min: #{$wbg-accordion-styled-placeholder-min};
+
+	// Actual width of the content column: 600px, or less when the row is
+	// too narrow to fit it next to the placeholder's minimum.
+	--wbg-content-w: min(
+		#{$wbg-accordion-styled-content-max-width},
+		var(--wbg-column-w) - var(--wbg-placeholder-min) - var(--wbg-gap)
+	);
+
+	--wbg-wrapper-bg: var(--wp--preset--color--dark-green);
+	--wbg-text-color: var(--wp--preset--color--cream);
+	--wbg-border-color: var(--wp--preset--color--cream);
+
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	// Always inset the rounded box from the screen edges.
+	padding-inline: var(--wbg-root-l) var(--wbg-root-r);
+
+	&.is-color-mode--light {
+		--wbg-wrapper-bg: var(--wp--preset--color--green);
+		// Light-mode text/border colors, if they differ:
+		// --wbg-text-color: …;
+		// --wbg-border-color: …;
+	}
+
+	/* ---------------------------------------------------------------
+	 * Overlap image
+	 * ------------------------------------------------------------- */
+	&__media {
+		position: absolute;
+		z-index: 0;
+		top: calc(-1 * #{$wbg-accordion-styled-overlap});
+		left: 0;
+		display: block;
+		// Ends where the placeholder ends (= content's left edge − gap).
+		// The column is centered in the block's content area, so its right
+		// edge = root-l + (content area) / 2 + column / 2.
+		width: min(
+			#{$wbg-accordion-styled-image-max-width},
+			max(
+				0px,
+				var(--wbg-root-l) + (100% - var(--wbg-root-l) - var(--wbg-root-r)) / 2 +
+					var(--wbg-column-w) / 2 - var(--wbg-content-w) - var(--wbg-gap)
+			)
+		);
+		max-width: none;
+		height: auto;
+		margin: 0;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	/* ---------------------------------------------------------------
+	 * Wrapper (rounded box)
+	 * ------------------------------------------------------------- */
+	// Not positioned on purpose: see "Stacking order" above.
+	&__wrapper {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--wp--custom--layout--extra-wide, 1345px);
+		margin-inline: auto;
+		padding-block: $wbg-accordion-styled-wrapper-padding-block;
+		padding-inline: $wbg-accordion-styled-wrapper-padding-inline;
+		border-radius: $wbg-accordion-styled-radius;
+		background-color: var(--wbg-wrapper-bg);
+		color: var(--wbg-text-color);
+	}
+
+	&__column {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: $wbg-accordion-styled-section-gap;
+		box-sizing: border-box;
+		width: 100%;
+		max-width: $wbg-accordion-styled-column-max-width;
+		margin-inline: auto;
+	}
+
+	/* ---------------------------------------------------------------
+	 * Header row: placeholder (left) + content (right)
+	 * ------------------------------------------------------------- */
+	&__header {
+		display: grid;
+		grid-template-columns:
+			minmax(var(--wbg-placeholder-min), 1fr)
+			minmax(0, #{$wbg-accordion-styled-content-max-width});
+		column-gap: var(--wbg-gap);
+	}
+
+	&__placeholder {
+		grid-column: 1;
+		grid-row: 1;
+		min-width: 0;
+	}
+
+	&__content {
+		grid-column: 2;
+		grid-row: 1;
+		min-width: 0;
+
+		> * {
+			margin-block: 0;
+		}
+
+		> * + * {
+			margin-block-start: var(--wp--preset--spacing--20, 0.5rem);
+		}
+	}
+
+	// Explicit so theme.json heading colors don't win over the block's.
+	&__subheading,
+	&__heading {
+		color: var(--wbg-text-color);
+	}
+
+	/* ---------------------------------------------------------------
+	 * Accordion items
+	 * ------------------------------------------------------------- */
+	&__items {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		border-top: 1px solid var(--wbg-border-color);
+
+		// Cancel flow-layout margins WP adds between blocks (mainly in the editor).
+		> * {
+			margin-block: 0;
+		}
+
+		// Items paint their own dark-green background; let the wrapper's
+		// color (dark-green or green) show through instead.
+		.wbg-content-accordion-item {
+			--wbg-accordion-bg: transparent;
+			--wbg-accordion-border-color: var(--wbg-border-color);
+		}
+	}
+
+	/* ---------------------------------------------------------------
+	 * Mobile: heading (nearly) full width, smaller fixed-size image.
+	 * ------------------------------------------------------------- */
+	@media (max-width: $wbg-accordion-styled-breakpoint) {
+		#{$self}__wrapper {
+			padding: $wbg-accordion-styled-wrapper-padding-mobile;
+		}
+
+		#{$self}__column {
+			gap: $wbg-accordion-styled-section-gap-mobile;
+		}
+
+		// Content takes the full width of the column minus a small indent on
+		// the image side; no placeholder.
+		#{$self}__header {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		#{$self}__placeholder {
+			display: none;
+		}
+
+		#{$self}__content {
+			grid-column: 1;
+			margin-inline-start: $wbg-accordion-styled-content-indent-mobile;
+		}
+
+		#{$self}__media {
+			// From the top of the green box (= block's top padding), not the
+			// top of the block, so the overlap above stays small.
+			top: calc(
+				var(--wbg-pad-top, 0px) - #{$wbg-accordion-styled-overlap-mobile}
+			);
+			width: #{$wbg-accordion-styled-image-width-mobile};
+		}
+	}
+}

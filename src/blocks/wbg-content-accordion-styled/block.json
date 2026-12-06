@@ -1,0 +1,101 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-content-accordion-styled",
+	"version": "0.1.0",
+	"title": "WBG Accordion (Styled)",
+	"category": "wbg-content",
+	"icon": "menu",
+	"description": "A rounded accordion section with a heading, subheading and a decorative image overlapping the top of the block.",
+	"keywords": ["accordion", "faq", "toggle", "styled"],
+	"allowedBlocks": ["wbg-blocks/wbg-content-accordion-item"],
+	"example": {
+		"viewportWidth": 1440,
+		"attributes": {
+			"subheading": "Visitor FAQs",
+			"heading": "<em>Frequently Asked</em> (and Answered!) <em>Questions</em>",
+			"colorMode": "dark"
+		},
+		"innerBlocks": [
+			{
+				"name": "wbg-blocks/wbg-content-accordion-item",
+				"attributes": {
+					"heading": "What are your hours?"
+				},
+				"innerBlocks": [
+					{
+						"name": "core/paragraph",
+						"attributes": {
+							"content": "Our schedule changes seasonally. From December through early March, we're open on weekends, Friday through Sunday."
+						}
+					}
+				]
+			},
+			{
+				"name": "wbg-blocks/wbg-content-accordion-item",
+				"attributes": {
+					"heading": "How much does it cost to visit?"
+				}
+			}
+		]
+	},
+	"attributes": {
+		"subheading": {
+			"type": "string",
+			"default": ""
+		},
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"colorMode": {
+			"type": "string",
+			"enum": ["dark", "light"],
+			"default": "dark"
+		},
+		"overlapImageId": {
+			"type": "number",
+			"default": 0
+		},
+		"overlapImageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"color": {
+			"background": true,
+			"text": false,
+			"link": false,
+			"gradients": false,
+			"__experimentalDefaultControls": {
+				"background": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"margin": false,
+			"blockGap": false,
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

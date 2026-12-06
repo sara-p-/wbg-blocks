@@ -1,37 +1,48 @@
 /**
  * WBG Content - Accordion – front-end + editor styles.
  *
+ * Block      – full width, root-style 24px gutter on the sides.
+ * Container  – the green box: up to extra-wide (1345px), 24px inline
+ *              padding, "76" spacing preset top/bottom, scaling radius.
+ * Wrapper    – the heading + inner blocks column, up to 1131px, centered.
  */
+
+// Green box radius: 75px on large screens, easing down to 30px on small
+// ones. 5vw hits 75px at a 1500px-wide screen and 30px at 600px.
+$wbg-content-accordion-radius: clamp(30px, 5vw, 75px);
+$wbg-content-accordion-column-max: 1131px;
+$wbg-content-accordion-inline-padding: 24px;
 
 .wbg-content-accordion {
 	$self: &;
 
+	box-sizing: border-box;
 	width: auto;
-	padding: 0 24px;
+	padding-inline: $wbg-content-accordion-inline-padding;
 
 	&__container {
-		display: flex;
-		place-items: center;
-		width: auto;
+		box-sizing: border-box;
+		width: 100%;
 		max-width: var(--wp--custom--layout--extra-wide);
-		margin: auto;
+		margin-inline: auto;
+		padding: var(--wp--preset--spacing--76, 76px)
+			$wbg-content-accordion-inline-padding;
 		background: var(--wp--preset--color--dark-green);
-		border-radius: 75px;
-		padding: var(--wp--preset--spacing--76) 24px;
+		border-radius: $wbg-content-accordion-radius;
 	}
 
 	&__wrapper {
 		display: flex;
 		flex-direction: column;
-		width: auto;
-		max-width: var(--wp--style--global--wide-size);
+		box-sizing: border-box;
+		width: 100%;
+		max-width: $wbg-content-accordion-column-max;
 		margin-inline: auto;
 	}
 
 	&__heading {
-		margin-block-start: 0;
+		margin-block: 0 var(--wp--preset--spacing--48);
 		color: var(--wp--preset--color--cream);
-		margin-bottom: var(--wp--preset--spacing--48);
 		line-height: 1.2;
 		font-size: clamp(1.875rem, calc(-0.208rem + 6.944vw), 5rem);
 	}
@@ -40,6 +51,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0;
+		width: 100%;
 		border-top: 1px solid var(--wp--preset--color--cream);
 
 		// Cancel flow-layout margins WP adds between blocks (mainly in the editor).
@@ -50,8 +62,6 @@
 
 	// Light mode overrides.
 	&.is-color-mode--light {
-		// e.g. background-color, color, border colors.
-
 		#{$self}__container {
 			background-color: var(--wp--preset--color--green);
 		}

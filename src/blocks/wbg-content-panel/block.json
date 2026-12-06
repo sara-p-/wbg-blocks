@@ -3,23 +3,45 @@
 	"apiVersion": 3,
 	"name": "wbg-blocks/wbg-content-panel",
 	"version": "0.1.0",
-	"title": "Content - Panel",
+	"title": "Content - Panel Slider",
 	"category": "wbg-content",
 	"icon": "align-pull-left",
 	"description": "Content on the left (subheading, heading, text, image and two buttons) with a Slider - Panel block on the right.",
 	"keywords": ["content", "panel", "phases", "slider", "2-column"],
 	"allowedBlocks": ["wbg-blocks/wbg-slider-panel"],
 	"example": {
-		"viewportWidth": 1400,
+		"viewportWidth": 1440,
 		"attributes": {
 			"heading": "<em>What’s growing</em> next.",
-			"text": "The Gardens are growing by leaps and bounds, with Phase 2 of expansion underway now.",
+			"text": "In 2014, Botanica and architectural design firm Perkins &amp; Will set out to learn what this land could hold. They studied the site, traced its connections to the neighborhoods around it, and gathered the hopes of members and community stakeholders. What grew from that work is the Master Plan guiding every path and planting today.",
+			"imageUrl": "/wp-content/uploads/2026/12/Rectangle-80.webp",
+			"imageAlt": "",
 			"button1Text": "Explore the Master Plan",
 			"button2Text": "Support the Future"
 		},
 		"innerBlocks": [
 			{
 				"name": "wbg-blocks/wbg-slider-panel",
+				"attributes": {
+					"style": {
+						"background": {
+							"backgroundImage": {
+								"url": "/wp-content/uploads/2026/12/panel-slider-example.webp",
+								"source": "file",
+								"title": "panel-slider-example"
+							},
+							"backgroundSize": "cover",
+							"backgroundPosition": "50% 50%",
+							"backgroundRepeat": "no-repeat"
+						},
+						"spacing": {
+							"padding": {
+								"top": "var:preset|spacing|160",
+								"bottom": "var:preset|spacing|110"
+							}
+						}
+					}
+				},
 				"innerBlocks": [
 					{
 						"name": "wbg-blocks/wbg-slide-panel",

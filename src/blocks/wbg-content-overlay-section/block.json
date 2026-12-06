@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "wbg-blocks/wbg-content-overlay-section",
 	"version": "0.1.0",
-	"title": "Overlay Image Section",
+	"title": "Overlap 2-Column",
 	"category": "wbg-content",
 	"icon": "menu",
 	"description": "An section that takes one of the overlay blocks.",

@@ -9,6 +9,7 @@
 	"description": "Three connected circles. Hovering a circle shows its details. On mobile it becomes a one-at-a-time slider.",
 	"keywords": ["slider", "panel", "phases", "circles", "timeline"],
 	"allowedBlocks": ["wbg-blocks/wbg-slide-panel"],
+	"parent": ["wbg-blocks/wbg-content-panel"],
 	"example": {
 		"viewportWidth": 1200,
 		"attributes": {

@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "wbg-blocks/wbg-content-overlap-content-card",
 	"version": "0.1.0",
-	"title": "Content Overlap Content Card",
+	"title": "Overlap Large Card",
 	"category": "wbg-content",
 	"icon": "id-alt",
 	"description": "A full-width section holding a content card, with an image on top that breaks out of the card's corner.",

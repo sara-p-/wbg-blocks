@@ -95,10 +95,10 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes(
       <?php if ( $wbg_has_subheading ) : ?>
       <h2 class="wbg-layout-2-col__subheading fake--h6"><?php echo wp_kses_post( $wbg_subheading ); ?></h2>
       <?php if ( $wbg_has_heading ) : ?>
-      <h3 class="wbg-layout-2-col__heading fake--h2"><?php echo wp_kses_post( $wbg_heading ); ?></h3>
+      <h3 class="wbg-layout-2-col__heading h2--alt"><?php echo wp_kses_post( $wbg_heading ); ?></h3>
       <?php endif; ?>
       <?php elseif ( $wbg_has_heading ) : ?>
-      <h2 class="wbg-layout-2-col__heading"><?php echo wp_kses_post( $wbg_heading ); ?></h2>
+      <h2 class="wbg-layout-2-col__heading h2--alt"><?php echo wp_kses_post( $wbg_heading ); ?></h2>
       <?php endif; ?>
 
       <?php if ( '' !== trim( $content ) ) : ?>

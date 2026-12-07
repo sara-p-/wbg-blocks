@@ -146,7 +146,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 						<RichText
 							tagName="h2"
-							className="wbg-layout-2-col__heading"
+							className="wbg-layout-2-col__heading h2--alt"
 							value={heading}
 							onChange={(value) => setAttributes({ heading: value })}
 							placeholder={__("Heading", "wbg-blocks")}

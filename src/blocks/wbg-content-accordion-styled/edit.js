@@ -30,8 +30,7 @@ const TEMPLATE = [["wbg-blocks/wbg-content-accordion-item"]];
 // Default overlap image, used when none is chosen in the sidebar.
 // Root-relative so it works on any domain; render.php builds the full URL
 // from the site's uploads folder.
-const DEFAULT_OVERLAP_IMAGE_URL =
-	"/wp-content/uploads/2026/12/faq-overlap-image.svg";
+const DEFAULT_OVERLAP_IMAGE_URL = "/wp-content/uploads/2026/12/FAQ-vector.svg";
 
 // Turns a saved style value into CSS: "var:preset|spacing|60" becomes
 // "var(--wp--preset--spacing--60)"; plain values ("40px") pass through.

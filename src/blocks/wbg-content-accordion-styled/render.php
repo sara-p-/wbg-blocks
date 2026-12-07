@@ -27,7 +27,7 @@ if ( ! $wbg_image_url && ! empty( $attributes['overlapImageUrl'] ) ) {
 if ( ! $wbg_image_url ) {
 	// Default, built from the uploads folder so it works on any domain.
 	$wbg_upload_dir = wp_get_upload_dir();
-	$wbg_image_url  = trailingslashit( $wbg_upload_dir['baseurl'] ) . '2026/12/faq-overlap-image.svg';
+	$wbg_image_url  = trailingslashit( $wbg_upload_dir['baseurl'] ) . '/2026/12/FAQ-vector.svg';
 }
 
 // Top padding, passed to the CSS so the mobile image can be placed relative

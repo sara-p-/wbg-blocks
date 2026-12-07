@@ -17,7 +17,7 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
 
-const ALLOWED_BLOCKS = ["core/buttons"];
+const ALLOWED_BLOCKS = ["core/buttons", "core/paragraph"];
 const TEMPLATE = [["core/paragraph", "core/buttons"]];
 
 export default function Edit({ attributes, setAttributes }) {

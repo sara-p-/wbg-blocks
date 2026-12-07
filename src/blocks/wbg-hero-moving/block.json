@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-hero-moving",
+	"version": "0.1.0",
+	"title": "Hero - Moving",
+	"category": "wbg-heros",
+	"icon": "video-alt3",
+	"description": "A full-screen video hero that animates into a pill-framed layout as the visitor scrolls.",
+	"keywords": ["video", "pill", "hero", "scroll"],
+	"textdomain": "wbg-blocks",
+	"attributes": {
+		"subheading": {
+			"type": "string",
+			"default": ""
+		},
+		"heading1": {
+			"type": "string",
+			"default": ""
+		},
+		"heading2": {
+			"type": "string",
+			"default": ""
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"button1": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"url": "",
+				"opensInNewTab": false
+			}
+		},
+		"button2": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"url": "",
+				"opensInNewTab": false
+			}
+		},
+		"video": {
+			"type": "object",
+			"default": {}
+		},
+		"overlapImage": {
+			"type": "object",
+			"default": {}
+		}
+	},
+	"supports": {
+		"html": false,
+		"customClassName": false,
+		"multiple": false
+	},
+	"example": {
+		"viewportWidth": 1400,
+		"attributes": {
+			"subheading": "Welcome Home",
+			"heading1": "<em>Born</em> &amp; Blooming.",
+			"heading2": "<em>Alive</em> with Possibility.",
+			"text": "Transforming a forgotten landfill into a thriving landscape, with twenty-three acres of living legacy to explore.",
+			"button1": {
+				"text": "Plan Your Visit",
+				"url": "#",
+				"opensInNewTab": false
+			},
+			"button2": {
+				"text": "Become a Member",
+				"url": "#",
+				"opensInNewTab": false
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

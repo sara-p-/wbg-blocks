@@ -1,0 +1,690 @@
+/**
+ * WBG Hero - Moving – front-end + editor styles.
+ *
+ * Default styles are the finished layout (what the editor shows).
+ * `.is-scroll-animated` (front end only, added by render.php) turns the
+ * block into a scroll track with a sticky, full-screen stage.
+ *
+ * view.js writes 0–1 progress values (--wbg-p-*) and the pill's measured
+ * box (--wbg-clip-*, --wbg-shift-*, --wbg-video-scale). Every animated
+ * property here is opacity, transform or clip-path, so scrolling never
+ * triggers layout. Before view.js runs, the fallbacks give the start state.
+ *
+ * Design: the pill is 885 × 388 with a 194px radius on desktop (narrower
+ * only if the screen itself is narrower). On small screens it turns
+ * vertical: the screen's width minus 60px on each side, in the mockup's
+ * 236 × 385 proportions, and never smaller than 236 × 385. Screen height
+ * never shrinks the pill.
+ */
+
+// Button 2 in the editor (Outline Light style). Keep in step with the
+// theme's "outline-light" button style variation (styles/…/outline-light).
+$wbg-hero-moving-outline-color: var(--wp--preset--color--cream);
+$wbg-hero-moving-outline-border-width: 1px;
+$wbg-hero-moving-outline-hover-background: var(--wp--preset--color--dark-green);
+
+.wbg-hero-moving {
+	// Pill sizes (unitless px). Swap the mobile pair to make the small-screen
+	// pill horizontal instead.
+	--wbg-pill-desktop-width: 885;
+	--wbg-pill-desktop-height: 388;
+	--wbg-pill-mobile-width: 236;
+	--wbg-pill-mobile-height: 385;
+	// Space between the mobile pill and each side of the screen.
+	--wbg-pill-mobile-inset: 60px;
+
+	// Height of a sticky site header, if the theme has one.
+	--wbg-hero-moving-offset: 0px;
+	// How far the visitor scrolls while the stage is pinned.
+	--wbg-hero-moving-distance: 200svh;
+
+	--wbg-pad-left: var(--wp--style--root--padding-left, 1.5rem);
+	--wbg-pad-right: var(--wp--style--root--padding-right, 1.5rem);
+	--wbg-admin-bar: var(--wp-admin--admin-bar--height, 0px);
+	--wbg-stage-top: calc(var(--wbg-admin-bar) + var(--wbg-hero-moving-offset));
+	--wbg-stage-height: calc(100svh - var(--wbg-stage-top));
+
+	box-sizing: border-box;
+	position: relative;
+	padding-inline: var(--wbg-pad-left) var(--wbg-pad-right);
+	background-color: var(--wp--preset--color--dark-green);
+	color: var(--wp--preset--color--cream);
+	// clip (not hidden) so the sticky stage keeps working.
+	overflow-x: clip;
+
+	// Below 600px the admin bar scrolls away with the page.
+	@media (max-width: 600px) {
+		--wbg-admin-bar: 0px;
+	}
+
+	@media (max-width: 781px) {
+		--wbg-hero-moving-distance: 160svh;
+	}
+
+	// ---------------------------------------------------------------------
+	// Stage: spans the full width (the block's padding is cancelled and
+	// re-applied), so the video can fill the screen edge to edge.
+	// ---------------------------------------------------------------------
+	&__stage {
+		box-sizing: border-box;
+		position: relative;
+		margin-inline: calc(var(--wbg-pad-left) * -1)
+			calc(var(--wbg-pad-right) * -1);
+		padding-inline: var(--wbg-pad-left) var(--wbg-pad-right);
+		padding-block: var(--wp--preset--spacing--64, 4rem);
+		container-type: inline-size;
+	}
+
+	// ---------------------------------------------------------------------
+	// Wrapper: the finished layout, centred at the wide size.
+	// ---------------------------------------------------------------------
+	&__wrapper {
+		// 100cqi is the stage's content width.
+		--wbg-pill-w: min(calc(var(--wbg-pill-desktop-width) * 1px), 100cqi);
+		--wbg-pill-h: calc(
+			var(--wbg-pill-w) * var(--wbg-pill-desktop-height) /
+				var(--wbg-pill-desktop-width)
+		);
+		--wbg-pill-r: calc(var(--wbg-pill-h) / 2);
+
+		box-sizing: border-box;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+		max-width: var(--wp--style--global--wide-size, 1340px);
+		margin-inline: auto;
+		text-align: center;
+
+		// Small screens: vertical pill. Its width is the full screen width
+		// (the stage's content width plus its side padding) minus the inset
+		// on each side, but never less than the mockup's 236px.
+		@container (max-width: 599px) {
+			--wbg-pill-w: max(
+				calc(var(--wbg-pill-mobile-width) * 1px),
+				100cqi + var(--wbg-pad-left) + var(--wbg-pad-right) - 2 *
+					var(--wbg-pill-mobile-inset)
+			);
+			--wbg-pill-h: calc(
+				var(--wbg-pill-w) * var(--wbg-pill-mobile-height) /
+					var(--wbg-pill-mobile-width)
+			);
+			--wbg-pill-r: calc(min(var(--wbg-pill-w), var(--wbg-pill-h)) / 2);
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Pill. On the front end it is an empty box that sets the frame's size
+	// and position (view.js measures it) and holds the overlapping image.
+	// In the editor it also holds the video, in __pill-media.
+	// ---------------------------------------------------------------------
+	&__pill {
+		position: relative;
+		flex: none;
+		width: var(--wbg-pill-w);
+		height: var(--wbg-pill-h);
+		border-radius: var(--wbg-pill-r);
+	}
+
+	&__pill-media {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		background-color: color-mix(
+			in srgb,
+			var(--wp--preset--color--dark-green, #474b36),
+			#000 25%
+		);
+
+		.wbg-hero-moving__video {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		&.is-empty {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			outline: 1px dashed currentColor;
+			outline-offset: -1px;
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Overlapping image: fixed size, over the pill's top-left. It may hang
+	// past the pill but never past the content edge.
+	// ---------------------------------------------------------------------
+	&__overlap {
+		--wbg-overlap-w: 341px;
+		--wbg-overlap-h: 262px;
+		--wbg-overlap-x: -163px;
+		--wbg-overlap-y: -30px;
+
+		position: absolute;
+		z-index: 2;
+		top: var(--wbg-overlap-y);
+		left: max(var(--wbg-overlap-x), (var(--wbg-pill-w) - 100cqi) / 2);
+		width: var(--wbg-overlap-w);
+		height: var(--wbg-overlap-h);
+
+		@container (max-width: 781px) {
+			--wbg-overlap-w: 180px;
+			--wbg-overlap-h: 138px;
+			--wbg-overlap-x: -48px;
+			--wbg-overlap-y: -33px;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+		}
+
+		// Editor only: render.php omits the image when none is chosen.
+		&.is-empty {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 8px;
+			background-color: rgba(0, 0, 0, 0.25);
+			outline: 1px dashed currentColor;
+			outline-offset: -1px;
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Headings and text. Heading 1 and the outro share one grid cell, so
+	// heading 1 sits directly above the buttons at the start.
+	// ---------------------------------------------------------------------
+	&__body {
+		display: grid;
+		width: 100%;
+
+		> * {
+			grid-area: 1 / 1;
+			min-width: 0;
+		}
+	}
+
+	&__intro {
+		align-self: end;
+	}
+
+	&__heading1,
+	&__heading2 {
+		margin: 0;
+		color: var(--wp--preset--color--light-green);
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	// Heading 2 overlaps the bottom of the pill, as in the mockup.
+	&__heading2 {
+		position: relative;
+		margin-top: -0.4em;
+	}
+
+	&__text {
+		max-width: 550px;
+		margin: var(--wp--preset--spacing--24, 1.5rem) auto 0;
+		color: var(--wp--preset--color--cream);
+		text-wrap: pretty;
+	}
+
+	&__subheading {
+		margin: 0;
+		color: var(--wp--preset--color--light-green);
+	}
+
+	// ---------------------------------------------------------------------
+	// Buttons: core button markup and styles. Button 2 uses the theme's
+	// .is-style-outline-light variation.
+	// ---------------------------------------------------------------------
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--wp--style--block-gap, 0.75rem);
+		margin-top: var(--wp--preset--spacing--32, 2rem);
+
+		// Button 2, editor only. On the front end, render.php outputs a real
+		// core Button, so WordPress applies the theme's "outline-light"
+		// variation itself. The editor canvas only gets that CSS for real
+		// core Button blocks, so it is repeated here for the preview.
+		:where(.editor-styles-wrapper)
+			&
+			.wp-block-button.is-style-outline-light
+			> .wp-block-button__link {
+			border: $wbg-hero-moving-outline-border-width solid
+				$wbg-hero-moving-outline-color;
+			background-color: transparent;
+			color: $wbg-hero-moving-outline-color;
+
+			&:hover,
+			&:focus {
+				border-color: $wbg-hero-moving-outline-color;
+				background-color: $wbg-hero-moving-outline-hover-background;
+				color: $wbg-hero-moving-outline-color;
+			}
+		}
+
+		// Editor only: render.php skips buttons without text and a link.
+		.wp-block-button.is-empty {
+			opacity: 0.55;
+		}
+
+		// Editor only: flags a button that has text but no link yet (it
+		// won't show on the site until it has one).
+		.wp-block-button.has-no-link:not(.is-empty) .wp-block-button__link {
+			outline: 1px dashed currentColor;
+			outline-offset: 3px;
+		}
+	}
+
+	// ---------------------------------------------------------------------
+	// Front-end only pieces (render.php). Hidden in the editor by default.
+	// ---------------------------------------------------------------------
+	&__media,
+	&__subheading,
+	&__hint,
+	&__toggle {
+		display: none;
+	}
+
+	// =====================================================================
+	// Scroll animation (front end).
+	// =====================================================================
+	&.is-scroll-animated {
+		// --wbg-overflow (set by view.js) is how much taller the finished
+		// layout is than the screen, which happens on phones. That much
+		// padding is added below the pinned stage: the pin still ends when
+		// the animation does, and the rest of the layout (the buttons)
+		// scrolls into view normally afterwards.
+		box-sizing: border-box;
+		height: calc(
+			var(--wbg-stage-height) + var(--wbg-hero-moving-distance) +
+				var(--wbg-overflow, 0px)
+		);
+		padding-bottom: var(--wbg-overflow, 0px);
+
+		.wbg-hero-moving__stage {
+			position: sticky;
+			top: var(--wbg-stage-top);
+			display: flex;
+			height: var(--wbg-stage-height);
+			padding-block: 0;
+			// 100cqh is now available for sizing the pill to the screen.
+			container-type: size;
+		}
+
+		.wbg-hero-moving__wrapper {
+			height: 100%;
+			padding-block: clamp(1.5rem, 7cqh, 4rem) max(4.5rem, 9cqh);
+
+			// When the layout is taller than the screen it starts shifted up
+			// by the difference, so heading 1 and the buttons sit at the
+			// bottom of the screen. It settles back as the frame forms, which
+			// lines the finished layout up with the top of the screen.
+			transform: translate3d(
+				0,
+				calc(var(--wbg-overflow, 0px) * (var(--wbg-p-frame, 0) - 1)),
+				0
+			);
+
+			// Centred when it fits; lined up at the top when it doesn't (auto
+			// margins drop to zero instead of pushing content off the top).
+			> :first-child {
+				margin-top: auto;
+			}
+
+			> :last-child {
+				margin-bottom: auto;
+			}
+
+			// Phones. The top padding clears the image that hangs over the
+			// pill; the bottom clears the "Scroll" hint.
+			@container (max-width: 599px) {
+				padding-block: 2.5rem 4rem;
+
+				// Narrower, as in the mobile mockup. This also keeps every line
+				// clear of the pause button in the bottom-right corner.
+				.wbg-hero-moving__text {
+					margin-top: 1rem;
+					padding-inline: 1.25rem;
+				}
+
+				.wbg-hero-moving__buttons {
+					margin-top: 1.5rem;
+				}
+			}
+		}
+
+		// Video layer. It fills the stage; the frame is a clip-path inset
+		// that grows to the pill's box, and the video scales down and moves
+		// to the pill's centre so it covers the pill all the way through.
+		.wbg-hero-moving__media {
+			--p: var(--wbg-p-frame, 0);
+
+			display: block;
+			position: absolute;
+			inset: 0;
+			z-index: 0;
+			overflow: hidden;
+			background-color: color-mix(
+				in srgb,
+				var(--wp--preset--color--dark-green, #474b36),
+				#000 25%
+			);
+			clip-path: inset(
+				calc(var(--wbg-clip-top, 0px) * var(--p))
+					calc(var(--wbg-clip-right, 0px) * var(--p))
+					calc(var(--wbg-clip-bottom, 0px) * var(--p))
+					calc(var(--wbg-clip-left, 0px) * var(--p)) round
+					calc(var(--wbg-clip-radius, 0px) * var(--p))
+			);
+
+			// Darkens the video behind the intro text for contrast, and fades
+			// out with it.
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(
+					180deg,
+					rgba(0, 0, 0, 0.25) 0%,
+					rgba(0, 0, 0, 0.05) 35%,
+					rgba(0, 0, 0, 0.4) 100%
+				);
+				opacity: calc(1 - var(--wbg-p-intro, 0));
+				pointer-events: none;
+			}
+		}
+
+		.wbg-hero-moving__video {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			// Both the move and the scale track the clip-path's edges, so the
+			// video covers the frame at every point of the animation.
+			transform: translate3d(
+					calc(var(--wbg-shift-x, 0px) * var(--wbg-p-frame, 0)),
+					calc(var(--wbg-shift-y, 0px) * var(--wbg-p-frame, 0)),
+					0
+				)
+				scale(calc(1 - (1 - var(--wbg-video-scale, 1)) * var(--wbg-p-frame, 0)));
+			will-change: transform;
+		}
+
+		.wbg-hero-moving__subheading {
+			display: block;
+			position: absolute;
+			z-index: 1;
+			top: clamp(1.5rem, 11cqh, 7rem);
+			inset-inline: 0;
+			padding-inline: var(--wbg-pad-left) var(--wbg-pad-right);
+			text-align: center;
+		}
+
+		.wbg-hero-moving__subheading,
+		.wbg-hero-moving__intro {
+			opacity: calc(1 - var(--wbg-p-intro, 0));
+			transform: translate3d(0, calc(var(--wbg-p-intro, 0) * -1.5rem), 0);
+			will-change: opacity, transform;
+		}
+
+		.wbg-hero-moving__heading2 {
+			opacity: var(--wbg-p-heading, 0);
+			transform: translate3d(0, calc((1 - var(--wbg-p-heading, 0)) * 3rem), 0);
+			will-change: opacity, transform;
+		}
+
+		.wbg-hero-moving__text {
+			opacity: var(--wbg-p-text, 0);
+			transform: translate3d(0, calc((1 - var(--wbg-p-text, 0)) * 2rem), 0);
+			will-change: opacity, transform;
+		}
+
+		.wbg-hero-moving__overlap {
+			opacity: var(--wbg-p-image, 0);
+			transform: translate3d(0, calc((1 - var(--wbg-p-image, 0)) * 1rem), 0)
+				scale(calc(0.92 + 0.08 * var(--wbg-p-image, 0)));
+			pointer-events: none;
+			will-change: opacity, transform;
+		}
+
+		// view.js measures the layout without the shift above.
+		&.is-measuring .wbg-hero-moving__wrapper {
+			transform: none;
+		}
+
+		// Faded-out text shouldn't catch clicks or text selection.
+		&:not(.is-complete) .wbg-hero-moving__outro,
+		&.is-complete .wbg-hero-moving__intro {
+			pointer-events: none;
+		}
+
+		.wbg-hero-moving__hint {
+			position: absolute;
+			z-index: 2;
+			bottom: 1.25rem;
+			left: 50%;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.5rem;
+			color: var(--wp--preset--color--cream);
+			font-size: 0.75rem;
+			letter-spacing: 0.25em;
+			text-transform: uppercase;
+			opacity: calc(0.85 * (1 - var(--wbg-p-hint, 0)));
+			transform: translateX(-50%);
+			pointer-events: none;
+
+			&::after {
+				content: "";
+				width: 0.5rem;
+				height: 0.5rem;
+				border-right: 1.5px solid currentColor;
+				border-bottom: 1.5px solid currentColor;
+				transform: rotate(45deg);
+				animation: wbg-hero-moving-bob 1.6s ease-in-out infinite;
+			}
+		}
+
+		.wbg-hero-moving__toggle {
+			position: absolute;
+			z-index: 3;
+			right: max(1rem, var(--wbg-pad-right));
+			bottom: 1rem;
+
+			display: grid;
+			place-items: center;
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			border: 1.5px solid var(--wp--preset--color--light-green);
+			border-radius: 50%;
+			background-color: color-mix(
+				in srgb,
+				var(--wp--preset--color--dark-green, #474b36) 70%,
+				transparent
+			);
+			color: var(--wp--preset--color--light-green);
+			cursor: pointer;
+
+			// Phones: smaller and tucked into the corner, so it stays clear of
+			// heading 2. 32px is still above WCAG's 24px minimum target size.
+			@container (max-width: 599px) {
+				right: 0.5rem;
+				bottom: 0.5rem;
+				width: 32px;
+				height: 32px;
+				border-width: 1px;
+
+				svg {
+					width: 11px;
+					height: 11px;
+				}
+			}
+
+			&[hidden] {
+				display: none;
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--wp--preset--color--light-green);
+				outline-offset: 3px;
+			}
+
+			svg {
+				width: 14px;
+				height: 14px;
+				fill: currentColor;
+			}
+
+			.wbg-hero-moving__icon-play {
+				display: none;
+			}
+
+			&.is-paused {
+				.wbg-hero-moving__icon-pause {
+					display: none;
+				}
+
+				.wbg-hero-moving__icon-play {
+					display: block;
+				}
+			}
+		}
+
+		// Reduced motion: a shorter track, and the two states swap with a
+		// cross-fade instead of moving.
+		&.is-reduced-motion {
+			--wbg-hero-moving-distance: 100svh;
+
+			.wbg-hero-moving__subheading,
+			.wbg-hero-moving__intro,
+			.wbg-hero-moving__heading2,
+			.wbg-hero-moving__text,
+			.wbg-hero-moving__overlap,
+			.wbg-hero-moving__hint {
+				transform: none;
+				transition: opacity 0.4s ease;
+			}
+
+			.wbg-hero-moving__hint {
+				transform: translateX(-50%);
+			}
+		}
+	}
+}
+
+@keyframes wbg-hero-moving-bob {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+
+	50% {
+		translate: 0 0.35rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wbg-hero-moving.is-scroll-animated .wbg-hero-moving__hint::after {
+		animation: none;
+	}
+}
+
+// Without JavaScript: no pinning or animation. Everything shows in order
+// over the full-bleed video.
+@media (scripting: none) {
+	.wbg-hero-moving.is-scroll-animated {
+		height: auto;
+
+		.wbg-hero-moving__stage {
+			position: relative;
+			display: block;
+			height: auto;
+			min-height: var(--wbg-stage-height);
+			padding-block: 6rem;
+			container-type: inline-size;
+		}
+
+		.wbg-hero-moving__wrapper {
+			height: auto;
+		}
+
+		.wbg-hero-moving__subheading {
+			position: relative;
+			top: auto;
+			padding-inline: 0;
+			margin-bottom: 1.5rem;
+		}
+
+		.wbg-hero-moving__body {
+			display: block;
+		}
+
+		.wbg-hero-moving__heading2 {
+			margin-top: 2rem;
+		}
+
+		.wbg-hero-moving__heading2,
+		.wbg-hero-moving__text {
+			opacity: 1;
+			transform: none;
+		}
+
+		.wbg-hero-moving__pill,
+		.wbg-hero-moving__hint {
+			display: none;
+		}
+	}
+}
+
+// Editor sidebar.
+.wbg-hero-moving__panel-help {
+	margin-top: 0;
+	color: #757575;
+	font-size: 12px;
+}
+
+.wbg-hero-moving__sidebar-field {
+	min-height: 32px;
+	margin-bottom: 16px;
+	padding: 6px 8px;
+	line-height: 1.4;
+}
+
+.wbg-hero-moving__media-field {
+	display: grid;
+	gap: 8px;
+}
+
+.wbg-hero-moving__media-preview {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 2px;
+	background: #f0f0f0;
+
+	&.is-image {
+		object-fit: contain;
+		aspect-ratio: 341 / 262;
+	}
+}
+
+.wbg-hero-moving__media-actions {
+	display: flex;
+	gap: 8px;
+}

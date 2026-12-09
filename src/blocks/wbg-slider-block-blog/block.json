@@ -1,0 +1,155 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-slider-block-blog",
+	"version": "0.1.0",
+	"title": "Slider - Block - Blog",
+	"category": "wbg-post-sliders",
+	"icon": "menu",
+	"description": "A block slider with arrows and navigation dots. Each slide is a blog post pulled in by a query.",
+	"keywords": [
+		"slider",
+		"carousel",
+		"section",
+		"blog",
+		"post",
+		"news",
+		"query"
+	],
+	"textdomain": "wbg-blocks",
+	"allowedBlocks": ["wbg-blocks/wbg-slide-block-blog"],
+	"attributes": {
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "green"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "light-green"
+		},
+		"headingType": {
+			"type": "string",
+			"enum": ["1-col", "2-col"],
+			"default": "1-col"
+		},
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"headingAlign": {
+			"type": "string"
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"textAlign": {
+			"type": "string"
+		},
+		"autoplay": {
+			"type": "string",
+			"enum": ["static", "autoplay"],
+			"default": "static"
+		},
+		"button-text": {
+			"type": "string",
+			"default": ""
+		},
+		"button-link": {
+			"type": "string",
+			"default": ""
+		},
+		"button-opens-in-new-tab": {
+			"type": "boolean",
+			"default": false
+		},
+		"button-nofollow": {
+			"type": "boolean",
+			"default": false
+		},
+		"postType": {
+			"type": "string",
+			"default": "post"
+		},
+		"taxQuery": {
+			"type": "object",
+			"default": {}
+		},
+		"perPage": {
+			"type": "number",
+			"default": 6
+		},
+		"offset": {
+			"type": "number",
+			"default": 0
+		},
+		"orderBy": {
+			"type": "string",
+			"enum": ["date", "title", "modified", "rand"],
+			"default": "date"
+		},
+		"order": {
+			"type": "string",
+			"enum": ["asc", "desc"],
+			"default": "desc"
+		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"layout": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"margin": false,
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"example": {
+		"viewportWidth": 1400,
+		"attributes": {
+			"headingType": "2-col",
+			"heading": "From the Blog",
+			"text": "Stories, tips and news from the gardens.",
+			"autoplay": "static",
+			"button-text": "See All Posts",
+			"button-link": "#",
+			"postType": "post",
+			"perPage": 3
+		},
+		"innerBlocks": [
+			{
+				"name": "wbg-blocks/wbg-slide-block-blog"
+			}
+		]
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

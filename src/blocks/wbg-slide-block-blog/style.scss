@@ -1,0 +1,233 @@
+/**
+ * WBG Slide - Block - Blog – front-end + editor styles.
+ *
+ * Same layout as Slide - Block - Post; the content comes from a blog post,
+ * and the post's featured image is the background (set inline in
+ * render.php).
+ *
+ * Layout
+ * - Desktop: a narrow meta column (post date, Read More button) and a wide
+ *   content column (heading, excerpt), both pinned to the bottom of the
+ *   slide and lined up along their bottom edges.
+ * - Mobile: the columns stack, meta first, still pinned to the bottom.
+ *
+ * Overlay
+ * When the post's ACF "overlay" field is true, render.php adds
+ * .wbg-slide-block-blog--overlay, which lays a dark see-through gradient
+ * over the image (darkest at the bottom, behind the text).
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Settings                                                               */
+/* ---------------------------------------------------------------------- */
+
+// Height: 545px at a 375px viewport → 615px at a 1280px viewport.
+// slope = (615 - 545) / (1280 - 375) = 0.07735 → 7.7348vw
+// intercept = 545 - (0.07735 * 375) = 516px → 32.25rem
+$wbg-sbb-height: clamp(34.0625rem, 32.25rem + 7.7348vw, 38.4375rem);
+$wbg-sbb-breakpoint: 782px; // WP's standard mobile/desktop breakpoint.
+
+// Rounded corners.
+$wbg-sbb-radius: 24px;
+
+// Shown behind the featured image, and on its own when there isn't one.
+$wbg-sbb-background-color: var(--wp--preset--color--dark-green);
+
+// Overlay (ACF "overlay" = true): dark at the bottom, fading towards the top.
+$wbg-sbb-overlay: linear-gradient(
+	to top,
+	rgb(0 0 0 / 0.75) 0%,
+	rgb(0 0 0 / 0.45) 45%,
+	rgb(0 0 0 / 0.15) 100%
+);
+
+// Colors.
+$wbg-sbb-text-color: var(--wp--preset--color--white, #fff);
+$wbg-sbb-heading-color: var(--wp--preset--color--yellow, #e8e35a);
+
+// Columns (desktop).
+$wbg-sbb-meta-width: 14.5rem; // Narrow left column.
+$wbg-sbb-column-gap: clamp(2rem, 6vw, 5rem);
+
+// Spacing.
+$wbg-sbb-padding: clamp(1.5rem, 4vw, 3rem);
+$wbg-sbb-meta-gap: 0; // Inside the meta group (each item has its own margin).
+$wbg-sbb-meta-item-spacing: 12px; // Below the date.
+$wbg-sbb-meta-font-size: 1.125rem; // 18px. The date.
+$wbg-sbb-col-gap: var(--wp--preset--spacing--30, 1.5rem); // Inside each column.
+$wbg-sbb-text-gap: var(
+	--wp--style--block-gap,
+	1.5rem
+); // Between paragraphs in the excerpt.
+$wbg-sbb-button-gap: var(--wp--preset--spacing--20, 0.75rem);
+
+/* ---------------------------------------------------------------------- */
+/* Block                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.wbg-slide-block-blog {
+	$self: &;
+
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	width: 100%;
+	max-width: var(--wp--style--global--wide-size);
+	height: $wbg-sbb-height;
+	margin-inline: auto;
+	overflow: hidden; // Also clips the background image and overlay to the rounded corners.
+	border-radius: $wbg-sbb-radius;
+	color: $wbg-sbb-text-color;
+
+	// The featured image is set as this div's background-image in render.php.
+	background-color: $wbg-sbb-background-color;
+	background-size: cover;
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+
+	// Dark gradient over the image (ACF "overlay" = true). Sits between the
+	// background image and the content.
+	&--overlay::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background: $wbg-sbb-overlay;
+		pointer-events: none;
+	}
+
+	&__inner {
+		position: relative;
+		z-index: 1; // Above the overlay.
+		display: flex;
+		align-items: flex-end; // Pin both columns to the bottom.
+		flex: 1 1 auto;
+		gap: $wbg-sbb-column-gap;
+		width: 100%;
+		padding: $wbg-sbb-padding;
+		box-sizing: border-box;
+
+		@media (max-width: #{$wbg-sbb-breakpoint - 1}) {
+			flex-direction: column;
+			align-items: stretch;
+			justify-content: flex-end;
+			gap: $wbg-sbb-col-gap;
+		}
+	}
+
+	&__col {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: $wbg-sbb-col-gap;
+
+		// Let the column gap control spacing instead of element margins.
+		> * {
+			margin-block: 0;
+		}
+
+		&--meta {
+			flex: 0 0 $wbg-sbb-meta-width;
+			max-width: $wbg-sbb-meta-width;
+		}
+
+		&--content {
+			flex: 1 1 0;
+		}
+
+		@media (max-width: #{$wbg-sbb-breakpoint - 1}) {
+			&--meta,
+			&--content {
+				flex: 0 0 auto;
+				max-width: none;
+			}
+		}
+	}
+
+	// Headings take the slide's colors, not the theme's default heading color.
+	.wp-block-heading {
+		color: inherit;
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Meta column                                                          */
+	/* -------------------------------------------------------------------- */
+
+	&__meta {
+		display: flex;
+		flex-direction: column;
+		gap: $wbg-sbb-meta-gap;
+	}
+
+	// The theme's fake--h5 class sets the type for this line; only the
+	// size, margin and color are set here. The extra class beats the
+	// theme's .fake--h5 font size.
+	& &__meta-line {
+		margin: 0;
+		font-size: $wbg-sbb-meta-font-size;
+		color: inherit;
+	}
+
+	// The post date, on its own line.
+	&__date {
+		display: block;
+		margin-bottom: $wbg-sbb-meta-item-spacing;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		align-self: flex-start;
+		gap: $wbg-sbb-button-gap;
+	}
+
+	&__button {
+		margin: 0;
+	}
+
+	// "about {post title}" inside the Read More link: read out by screen
+	// readers, not shown. Set here too in case the theme has no
+	// .screen-reader-text styles.
+	&__sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* -------------------------------------------------------------------- */
+	/* Content column                                                       */
+	/* -------------------------------------------------------------------- */
+
+	& #{$self}__heading {
+		color: $wbg-sbb-heading-color;
+	}
+
+	// Paragraphs inside the excerpt.
+	&__text {
+		> * {
+			margin-block: 0;
+		}
+
+		> * + * {
+			margin-block-start: $wbg-sbb-text-gap;
+		}
+	}
+}
+
+// Beat constrained/flow layout's content-size max-width so the slide
+// can reach the global wide size. The editor wrapper (edit.js) needs the
+// same, since it's the direct child of the layout in the editor.
+:is(.is-layout-constrained, .is-layout-flow)
+	> :is(.wbg-slide-block-blog, .wbg-slide-block-blog-editor) {
+	max-width: var(--wp--style--global--wide-size);
+}

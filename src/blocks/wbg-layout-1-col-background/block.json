@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "wbg-blocks/wbg-layout-1-col-background",
 	"version": "0.1.0",
-	"title": "1 Column - Background",
+	"title": "1 Column - Basic Content",
 	"category": "wbg-layout",
 	"icon": "menu",
 	"description": "A section with a full width background image and a column for content.",

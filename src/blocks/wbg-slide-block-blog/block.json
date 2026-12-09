@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-slide-block-blog",
+	"version": "0.1.0",
+	"title": "Slide - Block - Blog",
+	"category": "wbg-slides",
+	"icon": "menu",
+	"description": "A block slide that shows the blog post passed in by the Slider - Block - Blog.",
+	"keywords": ["slide", "slider", "background", "blog", "post", "news"],
+	"parent": ["wbg-blocks/wbg-slider-block-blog"],
+	"usesContext": ["postId", "postType"],
+	"example": {
+		"viewportWidth": 1200
+	},
+	"supports": {
+		"html": false
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

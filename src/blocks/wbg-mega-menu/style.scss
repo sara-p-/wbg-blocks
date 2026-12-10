@@ -126,9 +126,84 @@ $admin-bar-height: 32px;
 	}
 }
 
+/* -------------------------------------------------------------------------
+ * Navigation submenus inside a mega menu panel
+ * ---------------------------------------------------------------------- */
+
+$wbg-submenu-duration: 300ms;
+$wbg-submenu-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+// Closed state. Width stays auto (core snaps it to 0) so the submenu can
+// fade and collapse smoothly instead of vanishing.
+@mixin wbg-submenu-closed {
+	visibility: hidden;
+	overflow: hidden;
+	opacity: 0;
+	transform: translateY(-0.5rem);
+	width: auto;
+	height: 0;
+	min-width: 0;
+}
+
+// Base (closed) state. Closing is instant (no transition) so the items
+// below never slide over a submenu that is still fading out. The opening
+// animation comes from the transition on the open state below.
+.wbg-mega-menu__panel
+	.wp-block-navigation
+	.has-child:not(.open-always)
+	> .wp-block-navigation__submenu-container {
+	@include wbg-submenu-closed;
+	transition: none;
+}
+
+// Open state (opened with the arrow button) + opening transition.
+.wbg-mega-menu__panel
+	.wp-block-navigation
+	.has-child:not(.open-always)
+	> .wp-block-navigation-submenu__toggle[aria-expanded="true"]
+	~ .wp-block-navigation__submenu-container {
+	// Restated here (not left to core) so it works the same across WP versions.
+	visibility: visible;
+	overflow: visible;
+	opacity: 1;
+	width: auto;
+	height: auto;
+	min-width: 200px;
+	transform: translateY(0);
+	transition:
+		opacity $wbg-submenu-duration $wbg-submenu-easing,
+		transform $wbg-submenu-duration $wbg-submenu-easing,
+		height $wbg-submenu-duration $wbg-submenu-easing,
+		visibility 0s linear 0s;
+}
+
+// Let height animate to/from "auto" in browsers that support it
+// (Chrome/Edge today). Other browsers still get the fade + slide.
+@supports (interpolate-size: allow-keywords) {
+	.wbg-mega-menu__panel {
+		interpolate-size: allow-keywords;
+	}
+}
+
+// Submenus open only from the arrow button, never on hover, so parent items
+// can stay plain links. This cancels core's :hover rule unless the submenu
+// has been opened (aria-expanded="true"). The matching JS hover handlers
+// are removed in render.php.
+@media (hover: hover) {
+	.wbg-mega-menu__panel
+		.wp-block-navigation
+		.has-child:not(.open-on-click):not(.open-always):not(
+			:has(> .wp-block-navigation-submenu__toggle[aria-expanded="true"])
+		):hover
+		> .wp-block-navigation__submenu-container {
+		@include wbg-submenu-closed;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.wbg-mega-menu__panel,
-	.wbg-mega-menu__panel.is-open {
-		transition: none;
+	.wbg-mega-menu__panel.is-open,
+	.wbg-mega-menu__panel .wp-block-navigation__submenu-container {
+		transition: none !important;
 	}
 }

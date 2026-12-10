@@ -34,7 +34,7 @@ if ( ! function_exists( 'wbg_mega_menu_render_panel' ) ) {
 			$slug  = $parts[0];
 		}
 
-		return render_block(
+		$html = render_block(
 			array(
 				'blockName'    => 'core/template-part',
 				'attrs'        => array(
@@ -47,6 +47,52 @@ if ( ! function_exists( 'wbg_mega_menu_render_panel' ) ) {
 				'innerContent' => array(),
 			)
 		);
+
+		return wbg_mega_menu_disable_submenu_hover( $html );
+	}
+}
+
+if ( ! function_exists( 'wbg_mega_menu_disable_submenu_hover' ) ) {
+	/**
+	 * Stop core/navigation submenus inside a panel from opening on hover.
+	 *
+	 * Parent items stay real links. Submenus open only from the arrow button
+	 * (click, tap, Enter or Space). Core opens hover submenus two ways: a CSS
+	 * :hover rule (cancelled in style.scss) and pointer/mouse event directives
+	 * that set aria-expanded (removed here). The attribute names differ
+	 * between WordPress versions, so all known variants are removed.
+	 *
+	 * @param string $html Rendered panel HTML.
+	 * @return string
+	 */
+	function wbg_mega_menu_disable_submenu_hover( $html ) {
+		if ( '' === $html || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			return $html;
+		}
+
+		$hover_attributes = array(
+			'data-wp-on--pointerenter',       // WP 7.0+.
+			'data-wp-on--pointerleave',
+			'data-wp-on--mouseenter',         // WP 6.9.
+			'data-wp-on--mouseleave',
+			'data-wp-on-async--mouseenter',   // WP 6.5 – 6.8.
+			'data-wp-on-async--mouseleave',
+		);
+
+		$tags = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag(
+			array(
+				'tag_name'   => 'LI',
+				'class_name' => 'has-child',
+			)
+		) ) {
+			foreach ( $hover_attributes as $attribute ) {
+				$tags->remove_attribute( $attribute );
+			}
+		}
+
+		return $tags->get_updated_html();
 	}
 }
 

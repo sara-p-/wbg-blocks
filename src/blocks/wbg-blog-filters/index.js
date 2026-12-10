@@ -1,5 +1,5 @@
 import { registerBlockType } from "@wordpress/blocks";
-import { grid } from "@wordpress/icons";
+import { filter } from "@wordpress/icons";
 
 import "./style.scss";
 

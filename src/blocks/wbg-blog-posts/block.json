@@ -4,7 +4,7 @@
 	"name": "wbg-blocks/wbg-blog-posts",
 	"version": "0.1.0",
 	"title": "Blog Posts",
-	"category": "theme",
+	"category": "wbg-blog",
 	"icon": "grid-view",
 	"description": "A full-width grid of the posts on the blog page or an archive. Works with the Blog Filters block.",
 	"keywords": ["blog", "posts", "archive", "grid", "filter"],

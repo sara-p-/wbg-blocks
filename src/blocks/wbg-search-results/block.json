@@ -4,7 +4,7 @@
 	"name": "wbg-blocks/wbg-search-results",
 	"version": "0.1.0",
 	"title": "Search Results",
-	"category": "theme",
+	"category": "wbg-blog",
 	"icon": "search",
 	"description": "A full-width section that shows the site's search results (native WP search or Relevanssi) grouped by post type, with a 'See all' view for each type.",
 	"keywords": ["search", "results", "relevanssi", "query", "grid"],

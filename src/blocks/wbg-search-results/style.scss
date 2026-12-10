@@ -10,7 +10,12 @@
  *   Both have WP root padding left and right.
  *
  * Results
+ * - Overview: one group per post type, each with a header (title + "See
+ *   all" link) above its grid.
+ * - Single-type view: a "back to all results" link, then one grid.
  * - __list is a grid: 1 column on mobile, 2 on tablet, 3 on desktop.
+ * - Card images have rounded corners. Titles stop at 3 lines and excerpts
+ *   at 5, each ending with "…".
  * - Sections inside __wrapper are stacked with the WP block gap, the same
  *   way core's flow layout does it.
  */
@@ -28,6 +33,19 @@ $wbg-sr-gap-fallback: 1.5rem;
 // Grid breakpoints (min-width).
 $wbg-sr-bp-tablet: 600px;
 $wbg-sr-bp-desktop: 1024px;
+
+// Most lines a result title shows before it's cut off with "…".
+$wbg-sr-title-lines: 3;
+
+// Most lines an excerpt shows before it's cut off with "…".
+$wbg-sr-excerpt-lines: 5;
+
+// Rounded corners on the card images.
+$wbg-sr-image-radius: 24px;
+
+// Space between the results count and what follows it (the grid, the
+// first group or the empty message).
+$wbg-sr-summary-space: 24px;
 
 /* ---------------------------------------------------------------------- */
 /* Block                                                                  */
@@ -84,23 +102,77 @@ $wbg-sr-bp-desktop: 1024px;
 		> * + * {
 			margin-block-start: var(--wbg-sr-gap);
 		}
+
+		// The results count sits exactly $wbg-sr-summary-space above what
+		// follows it, instead of the block gap. These selectors are more
+		// specific than .fake--h5, so its margins don't change the spacing.
+		> .wbg-search-results__summary {
+			margin: 0 0 $wbg-sr-summary-space;
+		}
+
+		> .wbg-search-results__summary + * {
+			margin-block-start: 0;
+		}
 	}
 
 	/* ------------------------------------------------------------------ */
 	/* Summary + empty state                                              */
 	/* ------------------------------------------------------------------ */
 
+	// Only the side margins are reset; the space above and below comes from
+	// __wrapper's stacking, so the empty message isn't jammed under the
+	// summary.
 	&__summary,
 	&__empty {
-		margin: 0;
+		margin-inline: 0;
 	}
 
 	/* ------------------------------------------------------------------ */
 	/* Groups                                                             */
 	/* ------------------------------------------------------------------ */
 
-	&__group-title {
+	// Group title on the left, "See all" link on the right. They wrap onto
+	// two lines when there isn't room.
+	&__group-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1.5rem;
 		margin: 0 0 var(--wbg-sr-gap);
+	}
+
+	&__group-title {
+		margin: 0;
+	}
+
+	// "See all" and "← All results" links: regular weight. In "See all",
+	// the post type name is bold (__see-all-type), as in the results count.
+	&__see-all,
+	&__back a {
+		color: inherit;
+		font-weight: 400;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration-thickness: 2px;
+		}
+	}
+
+	// "← All results" link on the single-type view: regular weight, 1rem
+	// above the results count.
+	// "← All results" link on the single-type view: 1rem above the results
+	// count.
+	&__back {
+		margin: 0 0 1rem;
+	}
+
+	// The post type name in the results count and in the "See all" links.
+	&__summary-type,
+	&__see-all-type {
+		font-weight: 700;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -127,6 +199,7 @@ $wbg-sr-bp-desktop: 1024px;
 		display: block;
 		aspect-ratio: 3 / 2;
 		overflow: hidden;
+		border-radius: $wbg-sr-image-radius;
 
 		img {
 			display: block;
@@ -143,8 +216,16 @@ $wbg-sr-bp-desktop: 1024px;
 		padding-block-start: 1rem;
 	}
 
+	// Long titles stop at $wbg-sr-title-lines lines and end with "…". The
+	// full title stays in the markup, so screen readers read all of it, and
+	// view.js shows it in a tooltip on hover.
 	&__title {
+		display: -webkit-box;
 		margin: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: $wbg-sr-title-lines;
+		line-clamp: $wbg-sr-title-lines;
 
 		a {
 			color: inherit;
@@ -157,8 +238,14 @@ $wbg-sr-bp-desktop: 1024px;
 		}
 	}
 
+	// Long excerpts stop at $wbg-sr-excerpt-lines lines and end with "…".
 	&__excerpt {
+		display: -webkit-box;
 		margin: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: $wbg-sr-excerpt-lines;
+		line-clamp: $wbg-sr-excerpt-lines;
 	}
 
 	// Relevanssi's search-term highlight.

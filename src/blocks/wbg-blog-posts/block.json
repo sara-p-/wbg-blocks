@@ -1,0 +1,62 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-blog-posts",
+	"version": "0.1.0",
+	"title": "Blog Posts",
+	"category": "theme",
+	"icon": "grid-view",
+	"description": "A full-width grid of the posts on the blog page or an archive. Works with the Blog Filters block.",
+	"keywords": ["blog", "posts", "archive", "grid", "filter"],
+	"attributes": {
+		"layoutWidth": {
+			"type": "string",
+			"enum": ["standard", "wide"],
+			"default": "standard"
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "var:preset|spacing|60"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"anchor": true,
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": false,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

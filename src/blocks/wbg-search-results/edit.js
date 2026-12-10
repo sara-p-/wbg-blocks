@@ -3,13 +3,15 @@
  *
  * A full-width section that shows the site's search results. The results
  * are rendered by render.php from the main search query, so there are no
- * real results in the editor. Placeholder cards show the grid instead.
+ * real results in the editor. A placeholder group shows the layout instead.
  *
  * Settings
  * - Layout width (one attribute, `layoutWidth`):
  *   - Standard (default): __wrapper is the WP wide width.
  *   - Wide: adds .layout--wide, and __wrapper is the theme.json
  *     settings.custom.layout.extra-wide width.
+ * - Results per group (`perGroup`): how many results each post type shows
+ *   on the main search page before its "See all" link.
  * - Top/bottom padding, background color, background image and text color
  *   all use WP's native block supports (see block.json), so their controls
  *   sit in the Styles tab and WP adds the classes/styles itself.
@@ -20,13 +22,14 @@
  * - .wbg-search-results.alignfull: background, colors, top/bottom padding.
  *   - __wrapper: the results. Width from the layout setting, with WP root
  *     padding left and right.
- *     - __summary, then one __group per post type, each with a __list grid
- *       of __item cards.
+ *     - __summary, then one __group per post type: __group-header
+ *       (__group-title + __see-all), then a __list grid of __item cards.
  */
 import { __ } from "@wordpress/i18n";
 import { useBlockProps, InspectorControls } from "@wordpress/block-editor";
 import {
 	PanelBody,
+	RangeControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from "@wordpress/components";
@@ -36,10 +39,8 @@ const LAYOUT_OPTIONS = [
 	{ label: __("Wide", "wbg-blocks"), value: "wide" },
 ];
 
-const PLACEHOLDER_COUNT = 6; // Two full rows at 3 columns.
-
 export default function Edit({ attributes, setAttributes }) {
-	const { layoutWidth } = attributes;
+	const { layoutWidth, perGroup } = attributes;
 	const isWide = "wide" === layoutWidth;
 
 	/* ------------------------------------------------------------------ */
@@ -78,11 +79,27 @@ export default function Edit({ attributes, setAttributes }) {
 						))}
 					</ToggleGroupControl>
 				</PanelBody>
+
+				<PanelBody title={__("Results", "wbg-blocks")}>
+					<RangeControl
+						label={__("Results per group", "wbg-blocks")}
+						help={__(
+							"How many results each post type shows on the main search page before its “See all” link. Multiples of 3 fill whole rows on desktop.",
+							"wbg-blocks",
+						)}
+						value={perGroup}
+						onChange={(value) => setAttributes({ perGroup: value || 6 })}
+						min={1}
+						max={12}
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+					/>
+				</PanelBody>
 			</InspectorControls>
 
 			<div {...blockProps}>
 				<div className="wbg-search-results__wrapper">
-					<p className="wbg-search-results__summary">
+					<p className="wbg-search-results__summary fake--h5">
 						{__(
 							"Search results show here on the search results page.",
 							"wbg-blocks",
@@ -90,12 +107,17 @@ export default function Edit({ attributes, setAttributes }) {
 					</p>
 
 					<section className="wbg-search-results__group">
-						<h2 className="wbg-search-results__group-title">
-							{__("Post type", "wbg-blocks")}
-						</h2>
+						<div className="wbg-search-results__group-header">
+							<h2 className="wbg-search-results__group-title">
+								{__("Post type", "wbg-blocks")}
+							</h2>
+							<span className="wbg-search-results__see-all">
+								{__("See all", "wbg-blocks")}
+							</span>
+						</div>
 
 						<ul className="wbg-search-results__list" aria-hidden="true">
-							{Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
+							{Array.from({ length: perGroup }, (_, index) => (
 								<li
 									key={index}
 									className="wbg-search-results__item is-placeholder"

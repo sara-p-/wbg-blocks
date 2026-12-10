@@ -1,0 +1,237 @@
+/**
+ * WBG Blog Posts – front-end + editor styles.
+ *
+ * Layout
+ * - The block is .alignfull. Its background (color and image) runs edge
+ *   to edge, and its top/bottom padding comes from the native controls.
+ * - __wrapper holds the posts:
+ *   - Standard: WP wide width (theme.json settings.layout.wideSize).
+ *   - .layout--wide: theme.json settings.custom.layout.extra-wide.
+ *   Both have WP root padding left and right.
+ *
+ * Posts
+ * - __list is a grid: 1 column on mobile, 2 on tablet, 3 on desktop. Same
+ *   grid as the Search Results block.
+ * - Sections inside __wrapper are stacked with the WP block gap, the same
+ *   way core's flow layout does it.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Settings                                                               */
+/* ---------------------------------------------------------------------- */
+
+// Fallbacks, used only if theme.json doesn't set these.
+$wbg-bp-wide-fallback: 1200px;
+$wbg-bp-extra-wide-fallback: 1440px;
+$wbg-bp-pad-fallback: 24px;
+$wbg-bp-gap-fallback: 1.5rem;
+
+// Grid breakpoints (min-width).
+$wbg-bp-bp-tablet: 600px;
+$wbg-bp-bp-desktop: 1024px;
+
+// Most lines a post title shows before it's cut off with "…".
+$wbg-bp-title-lines: 3;
+
+// Most lines an excerpt shows before it's cut off with "…".
+$wbg-bp-excerpt-lines: 5;
+
+// Rounded corners on the card images.
+$wbg-bp-image-radius: 24px;
+
+// Space under the post count, as a multiple of the block gap.
+$wbg-bp-summary-space: 1;
+
+/* ---------------------------------------------------------------------- */
+/* Block                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.wbg-blog-posts {
+	--wbg-bp-pad-left: var(
+		--wp--style--root--padding-left,
+		#{$wbg-bp-pad-fallback}
+	);
+	--wbg-bp-pad-right: var(
+		--wp--style--root--padding-right,
+		#{$wbg-bp-pad-fallback}
+	);
+	--wbg-bp-width: var(--wp--style--global--wide-size, #{$wbg-bp-wide-fallback});
+	--wbg-bp-gap: var(--wp--style--block-gap, #{$wbg-bp-gap-fallback});
+	--wbg-bp-columns: 1;
+
+	position: relative;
+	box-sizing: border-box;
+
+	// Wide: the extra-wide width from theme.json custom settings.
+	&.layout--wide {
+		--wbg-bp-width: var(
+			--wp--custom--layout--extra-wide,
+			#{$wbg-bp-extra-wide-fallback}
+		);
+	}
+
+	@media (min-width: $wbg-bp-bp-tablet) {
+		--wbg-bp-columns: 2;
+	}
+
+	@media (min-width: $wbg-bp-bp-desktop) {
+		--wbg-bp-columns: 3;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Wrapper                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__wrapper {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--wbg-bp-width);
+		margin-inline: auto;
+		padding-inline: var(--wbg-bp-pad-left) var(--wbg-bp-pad-right);
+
+		// Stack the sections with the WP block gap.
+		> * {
+			margin-block: 0;
+		}
+
+		> * + * {
+			margin-block-start: var(--wbg-bp-gap);
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Summary + empty state                                              */
+	/* ------------------------------------------------------------------ */
+
+	// The post count. Uses the theme's .fake--h6 type styles; this only sets
+	// the space below it (one block gap) before the grid or the empty
+	// message. Margins are set here so any .fake--h6 margins don't apply.
+	&__summary {
+		margin: 0 0 calc(var(--wbg-bp-gap) * #{$wbg-bp-summary-space});
+	}
+
+	&__empty {
+		margin-inline: 0;
+	}
+
+	&__empty a {
+		color: inherit;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Grid                                                               */
+	/* ------------------------------------------------------------------ */
+
+	&__list {
+		display: grid;
+		grid-template-columns: repeat(var(--wbg-bp-columns), minmax(0, 1fr));
+		gap: var(--wbg-bp-gap);
+		margin-inline: 0; // Top/bottom margins come from __wrapper's stacking.
+		padding: 0;
+		list-style: none;
+	}
+
+	&__item {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		margin: 0;
+	}
+
+	&__thumb {
+		display: block;
+		aspect-ratio: 3 / 2;
+		overflow: hidden;
+		border-radius: $wbg-bp-image-radius;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding-block-start: 1rem;
+	}
+
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		margin: 0;
+		font-size: 0.875em;
+
+		a {
+			color: inherit;
+		}
+	}
+
+	// Long titles stop at $wbg-bp-title-lines lines and end with "…". The
+	// full title stays in the markup, so screen readers read all of it.
+	&__title {
+		display: -webkit-box;
+		margin: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: $wbg-bp-title-lines;
+		line-clamp: $wbg-bp-title-lines;
+
+		a {
+			color: inherit;
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	// Long excerpts stop at $wbg-bp-excerpt-lines lines and end with "…".
+	&__excerpt {
+		display: -webkit-box;
+		margin: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: $wbg-bp-excerpt-lines;
+		line-clamp: $wbg-bp-excerpt-lines;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Pagination                                                         */
+	/* ------------------------------------------------------------------ */
+
+	&__pagination {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+
+		.page-numbers {
+			padding: 0.25rem 0.5rem;
+			color: inherit;
+		}
+
+		.current {
+			font-weight: 700;
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Editor placeholders                                                */
+	/* ------------------------------------------------------------------ */
+
+	&__item.is-placeholder {
+		opacity: 0.6;
+
+		.wbg-blog-posts__thumb {
+			background-color: currentColor;
+			opacity: 0.15;
+		}
+	}
+}

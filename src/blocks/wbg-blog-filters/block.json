@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-blog-filters",
+	"version": "0.1.0",
+	"title": "WBG Blog Filters",
+	"category": "wbg-blog",
+	"icon": "filter",
+	"description": "A full-width bar of post filters (category, tag, author, date) for the blog page and post archives. Place it above the Blog Posts block.",
+	"keywords": ["blog", "filter", "category", "tag", "archive"],
+	"attributes": {
+		"layoutWidth": {
+			"type": "string",
+			"enum": ["standard", "wide"],
+			"default": "standard"
+		},
+		"showCategory": {
+			"type": "boolean",
+			"default": true
+		},
+		"showTag": {
+			"type": "boolean",
+			"default": true
+		},
+		"showAuthor": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"dateGranularity": {
+			"type": "string",
+			"enum": ["month", "year"],
+			"default": "month"
+		},
+		"style": {
+			"type": "object",
+			"default": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|60",
+						"bottom": "0"
+					}
+				}
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"anchor": true,
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": false,
+			"link": false,
+			"__experimentalDefaultControls": {
+				"background": true,
+				"text": true
+			}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
+		},
+		"spacing": {
+			"padding": ["top", "bottom"],
+			"__experimentalDefaultControls": {
+				"padding": true
+			}
+		}
+	},
+	"textdomain": "wbg-blocks",
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

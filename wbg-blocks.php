@@ -22,6 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/inc/icon-helper.php';
 require_once __DIR__ . '/inc/mega-menu-panels.php';
+require_once __DIR__ . '/inc/blog-filters.php';
+require_once __DIR__ . '/inc/search-results.php';
 
 
 /**
@@ -88,6 +90,11 @@ function wbg_register_block_categories( $categories, $block_editor_context ) {
 		array(
 			'slug'  => 'wbg-menu',
 			'title' => __( 'WBG Menus', 'wbg' ),
+			'icon'  => null,
+		),
+		array(
+			'slug'  => 'wbg-blog',
+			'title' => __( 'WBG Blog', 'wbg' ),
 			'icon'  => null,
 		),
 	);

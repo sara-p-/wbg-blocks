@@ -1,0 +1,204 @@
+/**
+ * WBG Blog Filters – front-end + editor styles.
+ *
+ * Layout
+ * - The block is .alignfull. Its background (color and image) runs edge
+ *   to edge, and its top/bottom padding comes from the native controls.
+ * - __wrapper holds the filters, at the same widths as the Blog Posts
+ *   block so the two line up:
+ *   - Standard: WP wide width (theme.json settings.layout.wideSize).
+ *   - .layout--wide: theme.json settings.custom.layout.extra-wide.
+ *   Both have WP root padding left and right.
+ *
+ * Filters
+ * - __fields wrap: stacked on mobile, in a row from tablet up, each field
+ *   growing to share the space.
+ * - __actions sit at the end of the row, lined up with the dropdowns.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Settings                                                               */
+/* ---------------------------------------------------------------------- */
+
+// Fallbacks, used only if theme.json doesn't set these.
+$wbg-bf-wide-fallback: 1200px;
+$wbg-bf-extra-wide-fallback: 1440px;
+$wbg-bf-pad-fallback: 24px;
+$wbg-bf-gap-fallback: 1.5rem;
+
+// Breakpoint (min-width) where the filters go into a row.
+$wbg-bf-bp-tablet: 600px;
+
+// Smallest width of one filter before the row wraps.
+$wbg-bf-field-min: 11rem;
+
+// Dropdowns: rounded corners and height.
+$wbg-bf-input-radius: 30px;
+$wbg-bf-input-height: 2.75rem;
+
+/* ---------------------------------------------------------------------- */
+/* Block                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.wbg-blog-filters {
+	--wbg-bf-pad-left: var(
+		--wp--style--root--padding-left,
+		#{$wbg-bf-pad-fallback}
+	);
+	--wbg-bf-pad-right: var(
+		--wp--style--root--padding-right,
+		#{$wbg-bf-pad-fallback}
+	);
+	--wbg-bf-width: var(--wp--style--global--wide-size, #{$wbg-bf-wide-fallback});
+	--wbg-bf-gap: var(--wp--style--block-gap, #{$wbg-bf-gap-fallback});
+
+	position: relative;
+	box-sizing: border-box;
+
+	// Wide: the extra-wide width from theme.json custom settings.
+	&.layout--wide {
+		--wbg-bf-width: var(
+			--wp--custom--layout--extra-wide,
+			#{$wbg-bf-extra-wide-fallback}
+		);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Wrapper                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__wrapper {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: var(--wbg-bf-width);
+		margin-inline: auto;
+		padding-inline: var(--wbg-bf-pad-left) var(--wbg-bf-pad-right);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Form                                                               */
+	/* ------------------------------------------------------------------ */
+
+	&__form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin: 0;
+
+		@media (min-width: $wbg-bf-bp-tablet) {
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: flex-end;
+		}
+	}
+
+	&__fields {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+
+		@media (min-width: $wbg-bf-bp-tablet) {
+			flex: 1 1 auto;
+			flex-direction: row;
+			flex-wrap: wrap;
+		}
+	}
+
+	&__field {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0; // The label's bottom margin spaces it from the dropdown.
+		min-width: 0;
+
+		@media (min-width: $wbg-bf-bp-tablet) {
+			flex: 1 1 $wbg-bf-field-min;
+		}
+
+		// Dropdown arrow. The select's own arrow is removed (see __select),
+		// so this chevron sits in its place, centered on the select.
+		&::after {
+			content: "";
+			position: absolute;
+			right: 1.25rem;
+			bottom: calc(#{$wbg-bf-input-height} / 2);
+			width: 0.45rem;
+			height: 0.45rem;
+			border-right: 2px solid currentColor;
+			border-bottom: 2px solid currentColor;
+			transform: translateY(25%) rotate(45deg);
+			pointer-events: none;
+		}
+	}
+
+	// Labels start from the theme's .fake--h6 class. This selector is more
+	// specific than .fake--h6, so the size, weight and margins here win over
+	// it; other .fake--h6 styles (font family, letter spacing…) still apply.
+	&__field > &__label {
+		margin: 0 0 4px 1rem;
+		font-size: 14px;
+		font-weight: 350;
+	}
+
+	// appearance: none removes the browser's own select styling, which
+	// otherwise ignores the border radius in some browsers (Safari). The
+	// arrow comes from __field::after instead.
+	&__select {
+		box-sizing: border-box;
+		width: 100%;
+		min-height: $wbg-bf-input-height;
+		padding: 0.5rem 2.75rem 0.5rem 1.25rem;
+		border: 1px solid currentColor;
+		border-radius: $wbg-bf-input-radius;
+		-webkit-appearance: none;
+		appearance: none;
+		background-color: transparent;
+		color: inherit;
+		font: inherit;
+
+		option {
+			color: initial;
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Actions                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+	}
+
+	// The button takes all its styles from theme.json (styles.elements.button)
+	// through the .wp-element-button class. Only the browser's own button
+	// look is removed here; nothing that theme.json sets is overridden.
+	&__submit {
+		-webkit-appearance: none;
+		appearance: none;
+		cursor: pointer;
+	}
+
+	&__clear {
+		color: inherit;
+	}
+
+	&__notice {
+		margin: 0;
+	}
+}
+
+/* ---------------------------------------------------------------------- */
+/* Button reset                                                           */
+/* ---------------------------------------------------------------------- */
+
+// Removes the browser's default button border and shadow, which show up
+// when theme.json's button styles don't set a border or shadow of their
+// own. :where() gives this rule zero specificity, so WP's theme.json button
+// styles (:root :where(.wp-element-button)) still win for anything they set.
+:where(.wbg-blog-filters__submit) {
+	border: 0;
+	box-shadow: none;
+}

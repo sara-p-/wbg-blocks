@@ -16,6 +16,8 @@
  * - Post title            -> content column, h2 heading
  * - description           -> content column, text
  * - Featured image        -> the block's background image
+ * - overlay (ACF)         -> true/false: a dark see-through gradient over the
+ *                            image (default false)
  *
  * @var array    $attributes Block attributes (none).
  * @var string   $content    Unused (dynamic block, no inner blocks).
@@ -109,6 +111,9 @@ $wbg_heading      = get_the_title( $wbg_post_id );
 $wbg_text         = $wbg_get( 'description' );
 $wbg_buttons      = array_filter( array( $wbg_button( 'button_1' ), $wbg_button( 'button_2' ) ) );
 
+// ACF true/false. Formatted it's a bool; raw post meta (no ACF) is "1" / "".
+$wbg_has_overlay = (bool) $wbg_field( 'overlay' );
+
 // Plain textarea values have no <p> tags; add them so spacing matches.
 if ( $wbg_has_text( $wbg_text ) && false === stripos( $wbg_text, '<p' ) ) {
 	$wbg_text = wpautop( $wbg_text );
@@ -159,7 +164,9 @@ $wbg_image_css = $wbg_image_url ? 'background-image:url("' . esc_url( $wbg_image
  * Output.
  * ------------------------------------------------------------------------ */
 
-$wbg_wrapper_args = array( 'class' => 'wbg-slide-block-post' );
+$wbg_wrapper_args = array(
+	'class' => 'wbg-slide-block-post' . ( $wbg_has_overlay ? ' wbg-slide-block-post--overlay' : '' ),
+);
 if ( '' !== $wbg_image_css ) {
 	$wbg_wrapper_args['style'] = $wbg_image_css;
 }

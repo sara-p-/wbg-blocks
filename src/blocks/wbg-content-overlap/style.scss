@@ -182,6 +182,19 @@ $wbg-content-overlap-breakpoint: 781px;
 		z-index: 1;
 	}
 
+	// Text color: when a text color is picked in the block's sidebar, the
+	// headings follow it. Without this, heading colors from theme.json (or
+	// the fake--h* / h1--alt classes) win over the color the block passes
+	// down. Covers the subheading, heading, and heading blocks added inside.
+	// A color picked on an inner heading block itself still wins.
+	&.has-text-color {
+		#{$self}__subheading,
+		#{$self}__heading,
+		#{$self}__body > :is(h1, h2, h3, h4, h5, h6) {
+			color: inherit;
+		}
+	}
+
 	// Inner blocks container. Not positioned, so its (inherited) background
 	// sits behind the image; it only passes the color down to the paragraphs.
 	&__body {

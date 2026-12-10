@@ -9,6 +9,12 @@
  *   content column (heading, description), both pinned to the bottom of
  *   the slide and lined up along their bottom edges.
  * - Mobile: the columns stack, meta first, still pinned to the bottom.
+ *
+ * Overlay
+ * When the post's ACF "overlay" field is true, render.php adds
+ * .wbg-slide-block-post--overlay, which lays a dark see-through gradient
+ * over the image (darkest at the bottom, behind the text). Same as the
+ * Slide - Block - Blog overlay.
  */
 
 /* ---------------------------------------------------------------------- */
@@ -26,6 +32,14 @@ $wbg-sbp-radius: 24px;
 
 // Shown behind the featured image, and on its own when there isn't one.
 $wbg-sbp-background-color: var(--wp--preset--color--dark-green);
+
+// Overlay (ACF "overlay" = true): dark at the bottom, fading towards the top.
+$wbg-sbp-overlay: linear-gradient(
+	to top,
+	rgb(0 0 0 / 0.75) 0%,
+	rgb(0 0 0 / 0.45) 45%,
+	rgb(0 0 0 / 0.15) 100%
+);
 
 // Colors.
 $wbg-sbp-text-color: var(--wp--preset--color--white, #fff);
@@ -64,7 +78,7 @@ $wbg-sbp-button-gap: var(
 	max-width: var(--wp--style--global--wide-size);
 	height: $wbg-sbp-height;
 	margin-inline: auto;
-	overflow: hidden; // Also clips the background image to the rounded corners.
+	overflow: hidden; // Also clips the background image and overlay to the rounded corners.
 	border-radius: $wbg-sbp-radius;
 	color: $wbg-sbp-text-color;
 
@@ -74,7 +88,20 @@ $wbg-sbp-button-gap: var(
 	background-position: 50% 50%;
 	background-repeat: no-repeat;
 
+	// Dark gradient over the image (ACF "overlay" = true). Sits between the
+	// background image and the content.
+	&--overlay::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background: $wbg-sbp-overlay;
+		pointer-events: none;
+	}
+
 	&__inner {
+		position: relative;
+		z-index: 1; // Above the overlay.
 		display: flex;
 		align-items: flex-end; // Pin both columns to the bottom.
 		flex: 1 1 auto;

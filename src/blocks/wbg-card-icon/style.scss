@@ -11,13 +11,14 @@
 
 	&__icon {
 		flex-shrink: 0;
-		margin-bottom: var(--wp--preset--spacing--24);
+		// margin-bottom: var(--wp--preset--spacing--24);
+		margin-bottom: 0;
 		svg {
 			display: block;
 			width: 12rem;
-			max-width: 190px;
+			// max-width: 190px;
 			height: auto;
-			max-height: 90px;
+			// max-height: 90px;
 		}
 
 		// CSS beats the SVG's own fill="" attributes, so this wins
@@ -31,6 +32,7 @@
 		display: flex;
 		flex-direction: column;
 		max-width: 300px;
+		margin-top: -20px;
 		// Block spacing control -> theme's default block gap -> fallback.
 		gap: var(--wbg-card-icon-gap, var(--wp--style--block-gap, 1.5rem));
 

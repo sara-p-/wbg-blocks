@@ -14,8 +14,10 @@
 import { __ } from "@wordpress/i18n";
 
 import BonsaiIcon from "../icons/bonsai.svg";
+import BridgeIcon from "../icons/bridge.svg";
 import BuildingIcon from "../icons/building.svg";
 import ButterflyIcon from "../icons/butterfly.svg";
+import dragonflyIcon from "../icons/dragonfly.svg";
 import EducationIcon from "../icons/education.svg";
 import FlowersIcon from "../icons/flowers.svg";
 import GroupIcon from "../icons/group.svg";

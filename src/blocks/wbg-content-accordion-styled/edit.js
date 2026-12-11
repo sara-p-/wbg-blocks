@@ -196,7 +196,15 @@ export default function Edit({ attributes, setAttributes }) {
 							<div
 								className="wbg-content-accordion-styled__placeholder"
 								aria-hidden="true"
-							/>
+							>
+								{/* Invisible copy of the image: gives the row the image's height. */}
+								<img
+									className="wbg-content-accordion-styled__spacer"
+									src={imageUrl}
+									alt=""
+									draggable={false}
+								/>
+							</div>
 
 							<div className="wbg-content-accordion-styled__content">
 								<RichText

@@ -27,7 +27,7 @@ if ( ! $wbg_image_url && ! empty( $attributes['overlapImageUrl'] ) ) {
 if ( ! $wbg_image_url ) {
 	// Default, built from the uploads folder so it works on any domain.
 	$wbg_upload_dir = wp_get_upload_dir();
-	$wbg_image_url  = trailingslashit( $wbg_upload_dir['baseurl'] ) . '/2026/12/FAQ-vector.svg';
+	$wbg_image_url  = trailingslashit( $wbg_upload_dir['baseurl'] ) . '2026/12/FAQ-vector.svg';
 }
 
 // Top padding, passed to the CSS so the mobile image can be placed relative
@@ -68,7 +68,11 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes(
   <div class="wbg-content-accordion-styled__wrapper">
     <div class="wbg-content-accordion-styled__column">
       <div class="wbg-content-accordion-styled__header">
-        <div class="wbg-content-accordion-styled__placeholder" aria-hidden="true"></div>
+        <div class="wbg-content-accordion-styled__placeholder" aria-hidden="true">
+          <?php // Invisible copy of the image: gives the row the image's height. ?>
+          <img class="wbg-content-accordion-styled__spacer" src="<?php echo esc_url( $wbg_image_url ); ?>" alt=""
+            decoding="async" />
+        </div>
 
         <div class="wbg-content-accordion-styled__content">
           <?php if ( $wbg_has_subheading ) : ?>

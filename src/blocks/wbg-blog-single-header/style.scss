@@ -1,0 +1,165 @@
+/**
+ * Blog - Single Header: front-end and editor styles.
+ *
+ * Layout
+ * - The block is .alignfull. Its background color runs edge to edge, and
+ *   its top/bottom padding comes from the native controls.
+ * - The block has WP root padding left and right. __wrapper is the WP wide
+ *   width (theme.json settings.layout.wideSize).
+ * - With a featured image (.has-image), __wrapper is 2 columns on desktop:
+ *   __content, then __media. On smaller screens they stack.
+ * - Without one, __wrapper is a single column of __content.
+ *
+ * Featured image
+ * - Always square (cropped with object-fit), never wider than 537px.
+ *
+ * Title
+ * - Font size from the theme.json font size preset with the slug
+ *   "post-title-font-size".
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Settings                                                               */
+/* ---------------------------------------------------------------------- */
+
+// Fallbacks, used only if theme.json doesn't set these.
+$wbg-bsh-wide-fallback: 1200px;
+$wbg-bsh-pad-fallback: 24px;
+$wbg-bsh-gap-fallback: 1.5rem;
+$wbg-bsh-title-fallback: clamp(2rem, 4vw, 3.5rem);
+
+// Featured image.
+$wbg-bsh-image-max: 537px;
+
+// 2 columns from this width (min-width).
+$wbg-bsh-bp-desktop: 900px;
+
+/* ---------------------------------------------------------------------- */
+/* Block                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.wbg-blog-single-header {
+	--wbg-bsh-pad-left: var(
+		--wp--style--root--padding-left,
+		#{$wbg-bsh-pad-fallback}
+	);
+	--wbg-bsh-pad-right: var(
+		--wp--style--root--padding-right,
+		#{$wbg-bsh-pad-fallback}
+	);
+	--wbg-bsh-width: var(
+		--wp--style--global--wide-size,
+		#{$wbg-bsh-wide-fallback}
+	);
+	--wbg-bsh-gap: var(--wp--style--block-gap, #{$wbg-bsh-gap-fallback});
+	--wbg-bsh-col-gap: calc(var(--wbg-bsh-gap) * 2);
+
+	position: relative;
+	box-sizing: border-box;
+	padding-inline: var(--wbg-bsh-pad-left) var(--wbg-bsh-pad-right);
+
+	/* ------------------------------------------------------------------ */
+	/* Wrapper                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__wrapper {
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--wbg-bsh-col-gap);
+		align-items: center;
+		width: 100%;
+		max-width: var(--wbg-bsh-width);
+		margin-inline: auto;
+	}
+
+	// 2 columns: content, then the image at up to 537px.
+	&.has-image &__wrapper {
+		@media (min-width: $wbg-bsh-bp-desktop) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, #{$wbg-bsh-image-max});
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Content                                                            */
+	/* ------------------------------------------------------------------ */
+
+	&__content {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		align-self: flex-start;
+		gap: var(--wbg-bsh-gap);
+		min-width: 0;
+
+		> * {
+			margin: 0;
+		}
+	}
+
+	// Category links inside the meta list.
+	&__category {
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+		}
+	}
+
+	&__title {
+		font-size: var(
+			--wp--preset--font-size--post-title-font-size,
+			#{$wbg-bsh-title-fallback}
+		);
+		font-style: italic;
+		line-height: 1;
+		overflow-wrap: break-word;
+	}
+
+	&__excerpt {
+		font-weight: 350;
+	}
+
+	// Date, category, author and read time, stacked.
+	&__meta {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25em;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__meta-item {
+		margin: 0;
+
+		a {
+			color: inherit;
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Featured image                                                     */
+	/* ------------------------------------------------------------------ */
+
+	&__media {
+		width: 100%;
+		max-width: $wbg-bsh-image-max;
+		min-width: 0;
+	}
+
+	&__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1 / 1;
+		object-fit: cover;
+		border-radius: 24px;
+
+		// Editor only: shown in the template, where there's no post.
+		&.is-placeholder {
+			background: rgba(0, 0, 0, 0.08);
+		}
+	}
+}

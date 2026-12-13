@@ -15,6 +15,11 @@
  * color classes/styles, and WP adds the background image styles to the
  * outer div.
  *
+ * Autoplaying videos: `autoplay` is removed and preload set to "none", so
+ * the browser doesn't download them on page load. view.js plays them only
+ * while they're on screen, keeps them paused for reduced motion / data
+ * saver, and adds a pause/play button to videos without controls.
+ *
  * Markup
  * - .wbg-content-media.alignfull: background, top/bottom padding.
  *   - __wrapper: the inner blocks. Width from the content width setting,
@@ -40,6 +45,30 @@ $wbg_is_wide = isset( $attributes['contentWidth'] ) && 'wide' === $attributes['c
 // Nothing to show if there's no media.
 if ( '' === trim( (string) $content ) ) {
 	return;
+}
+
+/*
+ * Autoplaying videos: hand them to view.js.
+ * ------------------------------------------------------------------------ */
+
+if ( str_contains( $content, '<video' ) ) {
+	$wbg_tags = new WP_HTML_Tag_Processor( $content );
+
+	while ( $wbg_tags->next_tag( 'video' ) ) {
+		if ( null === $wbg_tags->get_attribute( 'autoplay' ) ) {
+			continue;
+		}
+
+		$wbg_tags->remove_attribute( 'autoplay' );
+		$wbg_tags->set_attribute( 'muted', true );
+		$wbg_tags->set_attribute( 'playsinline', true );
+		$wbg_tags->set_attribute( 'preload', 'none' );
+		$wbg_tags->set_attribute( 'data-wbg-autoplay', true );
+		$wbg_tags->set_attribute( 'data-label-pause', __( 'Pause video', 'wbg-blocks' ) );
+		$wbg_tags->set_attribute( 'data-label-play', __( 'Play video', 'wbg-blocks' ) );
+	}
+
+	$content = $wbg_tags->get_updated_html();
 }
 
 /*

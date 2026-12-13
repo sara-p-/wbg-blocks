@@ -157,7 +157,7 @@ function toImage(media) {
 }
 
 export default function Edit({ attributes, setAttributes, isSelected }) {
-	const { subheading, heading1, heading2, text, video, overlapImage } =
+	const { subheading, heading1, heading2, text, video, overlapImage, poster } =
 		attributes;
 
 	// The button being edited ("button1" / "button2"), if any, and whether
@@ -228,6 +228,20 @@ export default function Edit({ attributes, setAttributes, isSelected }) {
 						media={video}
 						onSelect={(media) => setAttributes({ video: toVideo(media) })}
 						onRemove={() => setAttributes({ video: {} })}
+					/>
+					<p className="wbg-hero-moving__panel-help">
+						{__(
+							"Poster image: shown while the video loads, and instead of it for visitors who turn off motion. Use a still frame from the video, at the same size, saved as WebP.",
+							"wbg-blocks",
+						)}
+					</p>
+					<SidebarMediaField
+						type="image"
+						media={poster}
+						onSelect={(media) =>
+							setAttributes({ poster: { id: media.id, url: media.url } })
+						}
+						onRemove={() => setAttributes({ poster: {} })}
 					/>
 				</PanelBody>
 
@@ -311,6 +325,7 @@ export default function Edit({ attributes, setAttributes, isSelected }) {
 									<video
 										className="wbg-hero-moving__video"
 										src={`${video.url}#t=0.1`}
+										poster={poster?.url || undefined}
 										muted
 										loop
 										playsInline

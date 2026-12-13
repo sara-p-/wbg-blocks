@@ -104,6 +104,61 @@ $wbg-cm-editor-remove-offset: 8px; // Inset of the "×" button.
 	}
 
 	/* ------------------------------------------------------------------ */
+	/* Autoplaying videos (front end)                                     */
+	/* ------------------------------------------------------------------ */
+
+	// view.js wraps each autoplaying video without controls in __video-frame
+	// and adds a pause/play button (WCAG 2.2.2), matching Hero - Moving's.
+	&__video-frame {
+		position: relative;
+	}
+
+	&__toggle {
+		position: absolute;
+		right: 1rem;
+		bottom: 1rem;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 1.5px solid var(--wp--preset--color--light-green);
+		border-radius: 50%;
+		background-color: color-mix(
+			in srgb,
+			var(--wp--preset--color--dark-green, #474b36) 70%,
+			transparent
+		);
+		color: var(--wp--preset--color--light-green);
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--wp--preset--color--light-green);
+			outline-offset: 3px;
+		}
+
+		svg {
+			width: 14px;
+			height: 14px;
+			fill: currentColor;
+		}
+
+		.wbg-content-media__icon-play {
+			display: none;
+		}
+
+		&.is-paused {
+			.wbg-content-media__icon-pause {
+				display: none;
+			}
+
+			.wbg-content-media__icon-play {
+				display: block;
+			}
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
 	/* Editor only                                                        */
 	/* ------------------------------------------------------------------ */
 

@@ -51,6 +51,16 @@ if ( '' === $wbg_video_mime || ! str_starts_with( $wbg_video_mime, 'video/' ) ) 
 	$wbg_video_mime = 'video/mp4';
 }
 
+// Poster: shown before the video plays, and instead of it when it doesn't
+// autoplay (reduced motion, data saver).
+$wbg_poster     = $attributes['poster'] ?? array();
+$wbg_poster_id  = absint( $wbg_poster['id'] ?? 0 );
+$wbg_poster_url = $wbg_poster_id ? wp_get_attachment_image_url( $wbg_poster_id, '2048x2048' ) : '';
+
+if ( ! $wbg_poster_url && ! empty( $wbg_poster['url'] ) ) {
+	$wbg_poster_url = $wbg_poster['url'];
+}
+
 // Overlapping image: decorative, so alt is always empty. It is shown at a
 // fixed 341 × 262 (180 × 138 on small screens); sizes lets the browser
 // pick a 2x source from srcset.
@@ -129,7 +139,7 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes(
     <div class="wbg-hero-moving__media" aria-hidden="true">
       <?php if ( '' !== $wbg_video_url ) : ?>
       <video class="wbg-hero-moving__video" muted loop playsinline preload="metadata" disablepictureinpicture
-        disableremoteplayback>
+        disableremoteplayback<?php echo $wbg_poster_url ? ' poster="' . esc_url( $wbg_poster_url ) . '"' : ''; ?>>
         <source src="<?php echo esc_url( $wbg_video_url ); ?>" type="<?php echo esc_attr( $wbg_video_mime ); ?>" />
       </video>
       <?php endif; ?>

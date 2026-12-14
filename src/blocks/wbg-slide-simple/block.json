@@ -46,6 +46,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
 		"html": false,
 		"background": {
 			"backgroundImage": true,

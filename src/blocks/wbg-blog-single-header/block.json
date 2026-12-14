@@ -56,6 +56,7 @@
 			}
 		},
 		"spacing": {
+			"wbgReveal": false,
 			"padding": ["top", "bottom"],
 			"__experimentalDefaultControls": {
 				"padding": true

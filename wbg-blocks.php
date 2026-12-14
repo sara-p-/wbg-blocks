@@ -24,6 +24,7 @@ require_once __DIR__ . '/inc/icon-helper.php';
 require_once __DIR__ . '/inc/mega-menu-panels.php';
 require_once __DIR__ . '/inc/blog-filters.php';
 require_once __DIR__ . '/inc/search-results.php';
+require_once __DIR__ . '/inc/animate.php';
 
 
 /**

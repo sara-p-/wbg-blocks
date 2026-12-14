@@ -28,6 +28,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
 		"html": false
 	},
 	"textdomain": "wbg-blocks",

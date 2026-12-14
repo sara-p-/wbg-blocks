@@ -11,6 +11,7 @@
 	"parent": ["wbg-blocks/wbg-slider-curve-images-parent"],
 	"textdomain": "wbg-blocks",
 	"supports": {
+		"wbgReveal": false,
 		"html": false,
 		"background": {
 			"backgroundImage": true,

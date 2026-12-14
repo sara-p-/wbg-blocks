@@ -1,0 +1,41 @@
+/* ==========================================================
+   Reveal animation settings: adjust these
+   ========================================================== */
+:root {
+	--reveal-duration: 1s; /* how long the animation takes */
+	--reveal-delay: 0s; /* wait before it starts */
+	--reveal-distance: 35px; /* how far it moves up (use 0 for fade only) */
+	--reveal-start-opacity: 0; /* opacity before it appears (0 = invisible) */
+	--reveal-start-scale: 1; /* e.g. 0.97 for a slight zoom-in */
+	--reveal-easing: cubic-bezier(
+		0.22,
+		1,
+		0.36,
+		1
+	); /* ease-out; try "ease" or "linear" */
+}
+
+/* ==========================================================
+   Animation (no need to edit below)
+   ========================================================== */
+.js .reveal {
+	opacity: var(--reveal-start-opacity);
+	transform: translateY(var(--reveal-distance)) scale(var(--reveal-start-scale));
+	transition:
+		opacity var(--reveal-duration) var(--reveal-easing) var(--reveal-delay),
+		transform var(--reveal-duration) var(--reveal-easing) var(--reveal-delay);
+	will-change: opacity, transform;
+}
+
+.js .reveal.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.js .reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}

@@ -2,15 +2,19 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wbg-blocks/wbg-hero-static-child",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"title": "Hero - Static - Child",
 	"category": "wbg-heros",
 	"icon": "format-image",
-	"description": "A hero with a heading, a pill-shaped image, and content.",
+	"description": "A hero with an optional subheading, a pill-shaped image, a heading, and content.",
 	"keywords": ["image", "pill", "hero"],
 	"parent": ["wbg-blocks/wbg-hero-static-parent"],
 	"textdomain": "wbg-blocks",
 	"attributes": {
+		"subheading": {
+			"type": "string",
+			"default": ""
+		},
 		"heading": {
 			"type": "string",
 			"default": ""

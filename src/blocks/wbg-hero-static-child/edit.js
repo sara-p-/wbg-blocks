@@ -79,7 +79,7 @@ function getGapValue(blockGap) {
 }
 
 export default function Edit({ attributes, setAttributes }) {
-	const { heading } = attributes;
+	const { subheading, heading } = attributes;
 
 	const pillStyle = getPillStyle(attributes.style?.background);
 	const gap = getGapValue(attributes.style?.spacing?.blockGap);
@@ -115,6 +115,17 @@ export default function Edit({ attributes, setAttributes }) {
 	return (
 		<div {...blockProps}>
 			<div className="wbg-hero-static-child__wrapper">
+				{/* Optional. Shown as an h6 here; render.php outputs it as an
+				    h1.fake--h6 and the heading as an h2.fake--h1 when it is set. */}
+				<RichText
+					identifier="subheading"
+					tagName="h6"
+					className="wp-block-heading wbg-hero-static-child__subheading"
+					value={subheading}
+					onChange={(value) => setAttributes({ subheading: value })}
+					placeholder={__("Subheading (optional)…", "wbg-blocks")}
+				/>
+
 				<div
 					className={`wbg-hero-static-child__pill${pillStyle ? "" : " is-empty"}`}
 					style={pillStyle}

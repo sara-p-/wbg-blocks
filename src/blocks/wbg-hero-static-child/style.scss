@@ -32,6 +32,13 @@
 		container-type: inline-size;
 	}
 
+	// Optional subheading, above the pill. An h6 in the editor and an
+	// h1.fake--h6 on the front end, so the theme's h6 look applies to both.
+	&__subheading {
+		margin: 0 auto var(--wp--preset--spacing--60, 3.75rem);
+		text-align: center;
+	}
+
 	&__pill {
 		// Actual pill width: the container's content width, capped at 970px.
 		--wbg-pill-width: min(100cqi, var(--wbg-pill-max-width) * 1px);
@@ -118,10 +125,11 @@
 		}
 	}
 
-	// The h1 picks up the theme's h1 styles through .wp-block-heading.
-	// When the user sets a text colour, make the heading follow it rather
-	// than any colour theme.json assigns to h1.
-	&.has-text-color &__heading {
+	// The headings pick up the theme's heading styles through
+	// .wp-block-heading. When the user sets a text colour, make them follow
+	// it rather than any colour theme.json assigns to headings.
+	&.has-text-color &__heading,
+	&.has-text-color &__subheading {
 		color: inherit;
 	}
 }

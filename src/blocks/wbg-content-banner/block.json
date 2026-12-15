@@ -1,0 +1,64 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-content-banner",
+	"version": "0.1.0",
+	"title": "Content Banner",
+	"category": "wbg-content",
+	"icon": "slides",
+	"description": "A full-width banner with a heading and button that repeat and scroll across the screen.",
+	"keywords": ["banner", "marquee", "ticker", "scroll", "button"],
+	"textdomain": "wbg-blocks",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"button": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"url": "",
+				"opensInNewTab": false
+			}
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "pink"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "light-blue"
+		}
+	},
+	"supports": {
+		"html": false,
+		"customClassName": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": false,
+			"gradients": false
+		},
+		"spacing": {
+			"padding": ["top", "bottom"]
+		}
+	},
+	"example": {
+		"viewportWidth": 1400,
+		"attributes": {
+			"heading": "Plan your visit to the Gardens",
+			"button": {
+				"text": "Get Tickets",
+				"url": "#",
+				"opensInNewTab": false
+			},
+			"backgroundColor": "pink",
+			"textColor": "light-blue"
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

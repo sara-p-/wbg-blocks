@@ -1,0 +1,264 @@
+/**
+ * WBG Content Banner – front-end + editor styles.
+ *
+ * Default styles are the editor's layout: one heading + button row, centred
+ * across the full width, scrolling sideways if it's wider than the canvas.
+ *
+ * `.is-marquee` (front end only, added by render.php):
+ * - Before view.js runs (or with reduced motion): the group is centred and
+ *   wraps if needed, with the root inline padding.
+ * - `.is-running` (added by view.js on large screens): one line, no inline
+ *   padding, with the track sliding left on a loop.
+ * - Small screens: the heading and button stack, centred, with the root
+ *   inline padding, and nothing scrolls.
+ *
+ * Top/bottom padding, background color and text color come from block
+ * supports (inline styles and has-* classes).
+ */
+
+.wbg-content-banner {
+	// Scrolling speed in pixels per second (unitless; view.js reads it).
+	--wbg-content-banner-speed: 60;
+	// Space between the heading and the button.
+	--wbg-content-banner-item-gap: var(--wp--preset--spacing--32, 2rem);
+	// Space between one heading + button and the next repeat. Matches the
+	// gap between the heading and the button, so everything is evenly spaced.
+	--wbg-content-banner-repeat-gap: var(--wbg-content-banner-item-gap);
+
+	--wbg-pad-left: var(--wp--style--root--padding-left, 1.5rem);
+	--wbg-pad-right: var(--wp--style--root--padding-right, 1.5rem);
+
+	box-sizing: border-box;
+	position: relative;
+	// Default when no padding is set in the editor. Block supports print
+	// padding-top / padding-bottom inline, which wins.
+	padding-block: var(--wp--preset--spacing--32, 2rem);
+	padding-inline: 0;
+
+	// ---------------------------------------------------------------------
+	// Viewport: in the editor it scrolls sideways when the row is too wide.
+	// ---------------------------------------------------------------------
+	&__viewport {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+	}
+
+	// ---------------------------------------------------------------------
+	// Group: one heading + button. Half the repeat gap sits on each side, so
+	// repeats placed side by side are evenly spaced.
+	// ---------------------------------------------------------------------
+	&__group {
+		box-sizing: border-box;
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: var(--wbg-content-banner-item-gap);
+		width: max-content;
+		margin-inline: auto;
+		padding-inline: calc(var(--wbg-content-banner-repeat-gap) / 2);
+	}
+
+	&__heading {
+		margin: 0;
+		white-space: nowrap;
+	}
+
+	// Follow the block's text color when one is set; otherwise the theme's
+	// h2 color is used.
+	&.has-text-color &__heading {
+		color: inherit;
+	}
+
+	&__button {
+		flex: none;
+		margin: 0;
+
+		.wp-block-button__link {
+			white-space: nowrap;
+		}
+
+		// Editor only: render.php skips the button without text and a link.
+		&.is-empty {
+			opacity: 0.55;
+		}
+	}
+
+	// Front-end only. view.js unhides it when the banner scrolls.
+	&__toggle {
+		display: none;
+	}
+
+	// =====================================================================
+	// Front end.
+	// =====================================================================
+	&.is-marquee {
+		padding-inline: var(--wbg-pad-left) var(--wbg-pad-right);
+
+		.wbg-content-banner__viewport {
+			overflow: visible;
+		}
+
+		// Not scrolling yet (or reduced motion): centred, wrapping if needed.
+		.wbg-content-banner__group {
+			flex-wrap: wrap;
+			justify-content: center;
+			width: auto;
+			max-width: 100%;
+			padding-inline: 0;
+			text-align: center;
+		}
+
+		.wbg-content-banner__heading {
+			white-space: normal;
+			text-wrap: balance;
+		}
+
+		// ---------------------------------------------------------------
+		// Scrolling (large screens, set by view.js).
+		// ---------------------------------------------------------------
+		&.is-running {
+			padding-inline: 0;
+
+			.wbg-content-banner__viewport {
+				overflow: hidden;
+			}
+
+			.wbg-content-banner__track {
+				display: flex;
+				width: max-content;
+				animation: wbg-content-banner-scroll
+					var(--wbg-content-banner-duration, 30s) linear infinite;
+				will-change: transform;
+			}
+
+			.wbg-content-banner__set {
+				display: flex;
+				flex: none;
+			}
+
+			.wbg-content-banner__group {
+				flex: none;
+				flex-wrap: nowrap;
+				width: max-content;
+				max-width: none;
+				padding-inline: calc(var(--wbg-content-banner-repeat-gap) / 2);
+			}
+
+			.wbg-content-banner__heading {
+				white-space: nowrap;
+			}
+
+			// Pinned to the bottom-right corner, in the bottom padding. 24px is
+			// WCAG 2.2's minimum target size (2.5.8).
+			.wbg-content-banner__toggle {
+				position: absolute;
+				z-index: 2;
+				right: 8px;
+				bottom: 8px;
+				display: grid;
+				place-items: center;
+				width: 24px;
+				height: 24px;
+				padding: 0;
+				border: 1px solid currentColor;
+				border-radius: 50%;
+				// Matches the banner's background color, in case the bottom
+				// padding is small and the moving text passes behind it.
+				background-color: inherit;
+				color: inherit;
+				cursor: pointer;
+
+				&[hidden] {
+					display: none;
+				}
+
+				&:focus-visible {
+					outline: 2px solid currentColor;
+					outline-offset: 3px;
+				}
+
+				svg {
+					width: 10px;
+					height: 10px;
+					fill: currentColor;
+				}
+
+				.wbg-content-banner__icon-play {
+					display: none;
+				}
+
+				&.is-paused {
+					.wbg-content-banner__icon-pause {
+						display: none;
+					}
+
+					.wbg-content-banner__icon-play {
+						display: block;
+					}
+				}
+			}
+		}
+
+		// Paused by the button, or off screen.
+		&.is-paused,
+		&.is-offscreen {
+			.wbg-content-banner__track {
+				animation-play-state: paused;
+			}
+		}
+
+		// Hover pauses it, so the moving button is easy to click.
+		@media (hover: hover) {
+			.wbg-content-banner__viewport:hover .wbg-content-banner__track {
+				animation-play-state: paused;
+			}
+		}
+
+		// Keyboard focus on the button: back to the start (where the real,
+		// focusable button is) and still.
+		&.is-focused .wbg-content-banner__track {
+			animation: none;
+		}
+
+		// -----------------------------------------------------------------
+		// Small screens: stacked, centred, no scrolling.
+		// -----------------------------------------------------------------
+		@media (max-width: 781px) {
+			padding-inline: var(--wbg-pad-left) var(--wbg-pad-right);
+
+			.wbg-content-banner__group {
+				flex-direction: column;
+				gap: var(--wp--preset--spacing--24, 1.5rem);
+			}
+
+			.wbg-content-banner__button .wp-block-button__link {
+				white-space: normal;
+			}
+
+			.wbg-content-banner__track {
+				animation: none;
+			}
+
+			.is-copy,
+			.wbg-content-banner__toggle {
+				display: none;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.wbg-content-banner__track {
+				animation: none;
+			}
+		}
+	}
+}
+
+@keyframes wbg-content-banner-scroll {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}

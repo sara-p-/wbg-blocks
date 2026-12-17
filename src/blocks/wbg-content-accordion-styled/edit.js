@@ -6,6 +6,7 @@
  * stored and passed to render.php as $content.
  */
 import { __ } from "@wordpress/i18n";
+import { useState } from "@wordpress/element";
 import {
 	useBlockProps,
 	useInnerBlocksProps,
@@ -61,6 +62,23 @@ export default function Edit({ attributes, setAttributes }) {
 	const hasCustomImage = !!overlapImageUrl;
 	const imageUrl = overlapImageUrl || DEFAULT_OVERLAP_IMAGE_URL;
 
+	// The image's shape (width ÷ height), measured once it loads. The
+	// placeholder uses it to reserve the image's height (render.php works it
+	// out from the file instead).
+	const [imageRatio, setImageRatio] = useState();
+
+	const onImageLoad = (event) => {
+		const img = event.currentTarget;
+		const { width, height } = img.getBoundingClientRect();
+		const ratio =
+			width && height
+				? width / height
+				: img.naturalWidth && img.naturalHeight
+					? img.naturalWidth / img.naturalHeight
+					: undefined;
+		setImageRatio(ratio ? Number(ratio.toFixed(4)) : undefined);
+	};
+
 	const onSelectImage = (media) =>
 		setAttributes({
 			overlapImageId: media?.id || 0,
@@ -80,6 +98,7 @@ export default function Edit({ attributes, setAttributes }) {
 		className: classes.join(" "),
 		style: {
 			...(padTop && { "--wbg-pad-top": padTop }),
+			...(imageRatio && { "--wbg-image-ratio": imageRatio }),
 		},
 	});
 
@@ -188,6 +207,7 @@ export default function Edit({ attributes, setAttributes }) {
 					src={imageUrl}
 					alt=""
 					draggable={false}
+					onLoad={onImageLoad}
 				/>
 
 				<div className="wbg-content-accordion-styled__wrapper">
@@ -197,13 +217,8 @@ export default function Edit({ attributes, setAttributes }) {
 								className="wbg-content-accordion-styled__placeholder"
 								aria-hidden="true"
 							>
-								{/* Invisible copy of the image: gives the row the image's height. */}
-								<img
-									className="wbg-content-accordion-styled__spacer"
-									src={imageUrl}
-									alt=""
-									draggable={false}
-								/>
+								{/* Empty box with the image's shape: gives the row the image's height. */}
+								<div className="wbg-content-accordion-styled__spacer" />
 							</div>
 
 							<div className="wbg-content-accordion-styled__content">

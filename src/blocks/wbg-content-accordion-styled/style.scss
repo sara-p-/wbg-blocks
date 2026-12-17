@@ -7,8 +7,8 @@
  *               locked to its top-left corner and pushed up so it overlaps
  *               the top of the block. Its width is worked out so it ends
  *               where __placeholder ends, never reaching __content.
- *               __placeholder holds __spacer, an invisible copy of the image
- *               at the same width, pulled up to line up with it, so the
+ *               __placeholder holds __spacer, an empty box with the image's
+ *               width and shape, pulled up to line up with it, so the
  *               header row is always at least as tall as the image and the
  *               accordion items start below it, however short the heading. On
  *               mobile it has a fixed width and is placed from the top of
@@ -23,8 +23,9 @@
  *                 __items  – the accordion items.
  *
  * Custom properties set inline by edit.js / render.php:
- *   --wbg-pad-top  block's top padding (for lining up __spacer, and the
- *                  mobile image position)
+ *   --wbg-pad-top      block's top padding (for lining up __spacer, and the
+ *                      mobile image position)
+ *   --wbg-image-ratio  the image's width ÷ height (gives __spacer its height)
  *
  * The block is a size container, so 100cqw (used in the measurements below)
  * is the block's width inside its root padding, the same for the image and
@@ -218,7 +219,9 @@ $wbg-accordion-styled-breakpoint: 781px;
 		overflow: clip;
 	}
 
-	// Invisible copy of the image, same width, so it's the same height.
+	// Empty box with the image's width and shape (--wbg-image-ratio), so it's
+	// the same height as the image. Not an <img>, so image optimizer plugins
+	// leave it alone.
 	// Pulled up by the distance between the image's top and the header's
 	// top (block padding + wrapper padding + overlap), so its bottom lines
 	// up with the image's bottom. The bottom margin takes back the gap
@@ -230,6 +233,7 @@ $wbg-accordion-styled-breakpoint: 781px;
 		width: var(--wbg-image-w);
 		max-width: none;
 		height: auto;
+		aspect-ratio: var(--wbg-image-ratio, 1);
 		margin: 0;
 		margin-block-start: calc(
 			-1 *

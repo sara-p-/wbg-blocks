@@ -1,7 +1,7 @@
 /**
  * WBG Content Banner – front-end + editor styles.
  *
- * Default styles are the editor's layout: one heading + button row, centred
+ * Default styles are the editor's layout: one heading + buttons row, centred
  * across the full width, scrolling sideways if it's wider than the canvas.
  *
  * `.is-marquee` (front end only, added by render.php):
@@ -9,7 +9,7 @@
  *   wraps if needed, with the root inline padding.
  * - `.is-running` (added by view.js on large screens): one line, no inline
  *   padding, with the track sliding left on a loop.
- * - Small screens: the heading and button stack, centred, with the root
+ * - Small screens: the heading and buttons stack, centred, with the root
  *   inline padding, and nothing scrolls.
  *
  * Top/bottom padding, background color and text color come from block
@@ -18,11 +18,12 @@
 
 .wbg-content-banner {
 	// Scrolling speed in pixels per second (unitless; view.js reads it).
-	--wbg-content-banner-speed: 60;
-	// Space between the heading and the button.
+	// The block's "Scroll speed" setting overrides this with an inline style.
+	--wbg-content-banner-speed: 40;
+	// Space between the heading and the buttons.
 	--wbg-content-banner-item-gap: var(--wp--preset--spacing--32, 2rem);
-	// Space between one heading + button and the next repeat. Matches the
-	// gap between the heading and the button, so everything is evenly spaced.
+	// Space between one heading + buttons and the next repeat. Matches the
+	// gap between the heading and the buttons, so everything is evenly spaced.
 	--wbg-content-banner-repeat-gap: var(--wbg-content-banner-item-gap);
 
 	--wbg-pad-left: var(--wp--style--root--padding-left, 1.5rem);
@@ -44,7 +45,7 @@
 	}
 
 	// ---------------------------------------------------------------------
-	// Group: one heading + button. Half the repeat gap sits on each side, so
+	// Group: one heading + buttons. Half the repeat gap sits on each side, so
 	// repeats placed side by side are evenly spaced.
 	// ---------------------------------------------------------------------
 	&__group {
@@ -69,17 +70,18 @@
 		color: inherit;
 	}
 
-	&__button {
+	// The inner core/buttons block. Its buttons stay on one line here, and
+	// the space between them is the Buttons block's own block spacing.
+	&__buttons {
 		flex: none;
-		margin: 0;
+
+		> .wp-block-buttons {
+			flex-wrap: nowrap;
+			margin: 0;
+		}
 
 		.wp-block-button__link {
 			white-space: nowrap;
-		}
-
-		// Editor only: render.php skips the button without text and a link.
-		&.is-empty {
-			opacity: 0.55;
 		}
 	}
 
@@ -207,15 +209,15 @@
 			}
 		}
 
-		// Hover pauses it, so the moving button is easy to click.
+		// Hover pauses it, so the moving buttons are easy to click.
 		@media (hover: hover) {
 			.wbg-content-banner__viewport:hover .wbg-content-banner__track {
 				animation-play-state: paused;
 			}
 		}
 
-		// Keyboard focus on the button: back to the start (where the real,
-		// focusable button is) and still.
+		// Keyboard focus on a button: back to the start (where the real,
+		// focusable buttons are) and still.
 		&.is-focused .wbg-content-banner__track {
 			animation: none;
 		}
@@ -231,7 +233,17 @@
 				gap: var(--wp--preset--spacing--24, 1.5rem);
 			}
 
-			.wbg-content-banner__button .wp-block-button__link {
+			// Several buttons can wrap, centred under the heading.
+			.wbg-content-banner__buttons {
+				max-width: 100%;
+
+				> .wp-block-buttons {
+					flex-wrap: wrap;
+					justify-content: center;
+				}
+			}
+
+			.wbg-content-banner__buttons .wp-block-button__link {
 				white-space: normal;
 			}
 

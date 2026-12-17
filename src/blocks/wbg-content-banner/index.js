@@ -1,5 +1,6 @@
 import { registerBlockType } from "@wordpress/blocks";
 import { reusableBlock } from "@wordpress/icons";
+import { InnerBlocks } from "@wordpress/block-editor";
 
 import "./style.scss";
 
@@ -9,5 +10,5 @@ import metadata from "./block.json";
 registerBlockType(metadata.name, {
 	icon: reusableBlock,
 	edit: Edit,
-	save: () => null,
+	save: () => <InnerBlocks.Content />,
 });

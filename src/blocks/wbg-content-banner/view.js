@@ -2,7 +2,7 @@
  * Content Banner: front-end scrolling.
  *
  * How it works:
- * - The original heading + button group is repeated until one set is at
+ * - The original heading + buttons group is repeated until one set is at
  *   least as wide as the banner. The set is then copied, and the track
  *   slides left by 50% (one set) on a CSS loop, so the join never shows.
  * - The speed is constant whatever the content: the duration is the set's
@@ -12,11 +12,11 @@
  *
  * Accessibility:
  * - Copies are aria-hidden and their links get tabindex="-1", so the heading
- *   and button are announced and tabbed to once. Every copy can still be
+ *   and buttons are announced and tabbed to once. Every copy can still be
  *   clicked or tapped.
  * - The pause / play button stops the motion (WCAG 2.2.2). Hovering the
- *   banner also pauses it, so the moving button is easy to click.
- * - When the real button gets keyboard focus (not a mouse click), the track
+ *   banner also pauses it, so the moving buttons are easy to click.
+ * - When a real button gets keyboard focus (not a mouse click), the track
  *   snaps back to its start, so the focused button is on screen and still.
  * - With reduced motion, or on small screens, nothing scrolls: the original
  *   group shows on its own.
@@ -24,7 +24,7 @@
 
 // Matches the stylesheet's small-screen breakpoint.
 const MOBILE_QUERY = "(max-width: 781px)";
-const DEFAULT_SPEED = 60;
+const DEFAULT_SPEED = 40;
 
 class ContentBanner {
 	constructor(el) {
@@ -69,7 +69,7 @@ class ContentBanner {
 			this.el.classList.toggle("is-offscreen", !entry.isIntersecting);
 		}).observe(this.el);
 
-		// Keyboard focus on the real button: hold the track at its start.
+		// Keyboard focus on a real button: hold the track at its start.
 		// Only for keyboard focus (:focus-visible): pressing the mouse on a
 		// link also focuses it, and moving the track then would pull the
 		// button out from under the cursor before the click lands.

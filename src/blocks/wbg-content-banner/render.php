@@ -4,8 +4,8 @@
  *
  * Structure:
  * - The block (alignfull) holds a __viewport, which clips the moving __track.
- * - __track holds one __set, which holds one __group: the h2 and the button.
- *   view.js repeats the group until a set is wider than the screen, copies
+ * - __track holds one __set, which holds one __group: the h2 and the inner
+ *   Buttons block (in __buttons). view.js repeats the group until a set is wider than the screen, copies
  *   the set, and slides the track left by one set's width on a loop.
  * - Without view.js running (no JavaScript, reduced motion, or a small
  *   screen), only the original group shows: centred, and stacked on small
@@ -13,55 +13,41 @@
  *
  * Accessibility: the copies view.js makes are aria-hidden and their links
  * have tabindex="-1", so screen readers and keyboard users meet the heading
- * and button once. Mouse and touch users can click any copy. The
+ * and buttons once. Mouse and touch users can click any copy. The
  * pause / play button (WCAG 2.2.2) comes first in the markup, so keyboard
  * users reach it before the moving content. view.js unhides it.
  *
  * @var array    $attributes Block attributes.
- * @var string   $content    Block content (unused).
+ * @var string   $content    Rendered inner blocks (the Buttons block).
  * @var WP_Block $block      Block instance.
  *
  * @package wbg-blocks
  */
 
 $wbg_heading = $attributes['heading'] ?? '';
-$wbg_button  = $attributes['button'] ?? array();
 
 $wbg_has_content = static function ( $html ) {
 	return '' !== trim( wp_strip_all_tags( (string) $html ) );
 };
 
-// The button is rendered through core/button, so the theme's button styles
-// and core's button stylesheet load as they do for a core Button block. It
-// only shows when it has both text and a link.
-$wbg_button_html = '';
-$wbg_label       = trim( wp_strip_all_tags( (string) ( $wbg_button['text'] ?? '' ) ) );
-$wbg_url         = trim( (string) ( $wbg_button['url'] ?? '' ) );
-
-if ( '' !== $wbg_label && '' !== $wbg_url ) {
-	$wbg_link_attributes = sprintf( ' href="%s"', esc_url( $wbg_url ) );
-
-	if ( ! empty( $wbg_button['opensInNewTab'] ) ) {
-		$wbg_link_attributes .= ' target="_blank" rel="noreferrer noopener"';
-	}
-
-	$wbg_button_html = do_blocks(
-		sprintf(
-			'<!-- wp:button {"className":"wbg-content-banner__button"} --><div class="wp-block-button wbg-content-banner__button"><a class="wp-block-button__link wp-element-button"%1$s>%2$s</a></div><!-- /wp:button -->',
-			$wbg_link_attributes,
-			esc_html( $wbg_label )
-		)
-	);
-}
+// Buttons with no text have nothing to click, so skip the Buttons block
+// when none of its buttons has text.
+$wbg_buttons_html = $wbg_has_content( $content ) ? $content : '';
 
 // Nothing to show.
-if ( ! $wbg_has_content( $wbg_heading ) && '' === $wbg_button_html ) {
+if ( ! $wbg_has_content( $wbg_heading ) && '' === $wbg_buttons_html ) {
 	return;
 }
+
+// Scroll speed in pixels per second, kept within the editor's range
+// (10–150). view.js reads it from --wbg-content-banner-speed.
+$wbg_speed = (float) ( $attributes['speed'] ?? 40 );
+$wbg_speed = min( 150, max( 10, $wbg_speed ) );
 
 $wbg_wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class' => 'wbg-content-banner alignfull is-marquee',
+		'style' => sprintf( '--wbg-content-banner-speed:%s;', $wbg_speed ),
 	)
 );
 ?>
@@ -87,7 +73,11 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes(
           <h2 class="wp-block-heading wbg-content-banner__heading"><?php echo wp_kses_post( $wbg_heading ); ?></h2>
           <?php endif; ?>
 
-          <?php echo $wbg_button_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+          <?php if ( '' !== $wbg_buttons_html ) : ?>
+          <div class="wbg-content-banner__buttons">
+            <?php echo $wbg_buttons_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+          </div>
+          <?php endif; ?>
         </div>
       </div>
     </div>

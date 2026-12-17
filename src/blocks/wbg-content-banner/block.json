@@ -6,7 +6,7 @@
 	"title": "Content Banner",
 	"category": "wbg-content",
 	"icon": "slides",
-	"description": "A full-width banner with a heading and button that repeat and scroll across the screen.",
+	"description": "A full-width banner with a heading and buttons that repeat and scroll across the screen.",
 	"keywords": ["banner", "marquee", "ticker", "scroll", "button"],
 	"textdomain": "wbg-blocks",
 	"attributes": {
@@ -14,13 +14,9 @@
 			"type": "string",
 			"default": ""
 		},
-		"button": {
-			"type": "object",
-			"default": {
-				"text": "",
-				"url": "",
-				"opensInNewTab": false
-			}
+		"speed": {
+			"type": "number",
+			"default": 40
 		},
 		"backgroundColor": {
 			"type": "string",
@@ -48,14 +44,23 @@
 		"viewportWidth": 1400,
 		"attributes": {
 			"heading": "Plan your visit to the Gardens",
-			"button": {
-				"text": "Get Tickets",
-				"url": "#",
-				"opensInNewTab": false
-			},
 			"backgroundColor": "pink",
 			"textColor": "light-blue"
-		}
+		},
+		"innerBlocks": [
+			{
+				"name": "core/buttons",
+				"innerBlocks": [
+					{
+						"name": "core/button",
+						"attributes": {
+							"text": "Get Tickets",
+							"url": "#"
+						}
+					}
+				]
+			}
+		]
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",

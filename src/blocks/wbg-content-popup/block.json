@@ -1,0 +1,73 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wbg-blocks/wbg-content-popup",
+	"version": "0.1.0",
+	"title": "Popup",
+	"category": "wbg-content",
+	"icon": "megaphone",
+	"description": "A popup that opens when a visitor arrives. Once a visitor closes it, it stays closed for them until the message version changes. Place it in the footer template part to show it on every page.",
+	"keywords": ["popup", "modal", "announcement", "notice", "welcome"],
+	"textdomain": "wbg-blocks",
+	"attributes": {
+		"enabled": {
+			"type": "boolean",
+			"default": true
+		},
+		"delay": {
+			"type": "number",
+			"default": 1
+		},
+		"version": {
+			"type": "string",
+			"default": "1"
+		},
+		"label": {
+			"type": "string",
+			"default": "Site announcement"
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "cream"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "darker-green"
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"customClassName": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true,
+			"gradients": false
+		},
+		"spacing": {
+			"padding": true
+		}
+	},
+	"example": {
+		"innerBlocks": [
+			{
+				"name": "core/heading",
+				"attributes": {
+					"level": 2,
+					"content": "Welcome to our new website"
+				}
+			},
+			{
+				"name": "core/paragraph",
+				"attributes": {
+					"content": "We've redesigned the site to make it easier to plan your visit."
+				}
+			}
+		]
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

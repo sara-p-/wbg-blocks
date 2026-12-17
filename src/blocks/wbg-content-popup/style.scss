@@ -1,0 +1,241 @@
+/**
+ * WBG Popup – front-end + editor styles.
+ *
+ * Front end: `dialog.wbg-content-popup` is a native modal, centred over a
+ * dimmed backdrop, with a close button in the top-right corner.
+ *
+ * Editor: `.wbg-content-popup.is-editor-preview` shows the same panel inline,
+ * under a label bar, so the content can be edited in place.
+ *
+ * Padding, background color, text color and link color come from block
+ * supports (inline styles and has-* classes). Defaults are set below for
+ * when none are chosen.
+ */
+
+.wbg-content-popup {
+	// Widest the popup gets.
+	--wbg-content-popup-width: 36rem;
+	// Default padding when none is set in the editor.
+	--wbg-content-popup-padding: var(--wp--preset--spacing--48, 3rem);
+	// Space between the blocks inside the popup (heading, paragraphs,
+	// buttons…).
+	--wbg-content-popup-gap: var(--wp--preset--spacing--24, 1.5rem);
+	--wbg-content-popup-radius: 0.75rem;
+	--wbg-content-popup-backdrop: rgb(0 0 0 / 0.55);
+	--wbg-content-popup-close-size: 40px;
+
+	&__content {
+		// Gets focus when the popup opens (render.php), only so screen
+		// readers start here. It isn't something to click, so no ring.
+		&:focus {
+			outline: none;
+		}
+
+		// Even spacing between the blocks inside the popup (set by
+		// --wbg-content-popup-gap). `.wbg-content-popup &` raises
+		// specificity above the theme's flow-layout and element margins.
+		.wbg-content-popup & > * {
+			margin-block: 0;
+		}
+
+		.wbg-content-popup & > * + * {
+			margin-block-start: var(--wbg-content-popup-gap);
+		}
+
+		// Always follow the popup's text color. Otherwise the theme's own
+		// paragraph color (from theme.json) wins, and it may be the light
+		// cream used on dark sections.
+		:is(p, li) {
+			color: inherit;
+		}
+
+		// Leave room for the close button beside the first line.
+		> :first-child:is(h1, h2, h3, h4, h5, h6, p) {
+			padding-inline-end: calc(var(--wbg-content-popup-close-size) / 2);
+		}
+	}
+
+	&__close {
+		position: absolute;
+		z-index: 1;
+		top: 0.75rem;
+		right: 0.75rem;
+		display: grid;
+		place-items: center;
+		width: var(--wbg-content-popup-close-size);
+		height: var(--wbg-content-popup-close-size);
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+
+		svg {
+			width: 20px;
+			height: 20px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+		}
+
+		&:hover {
+			background-color: color-mix(in srgb, currentColor 10%, transparent);
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 2px;
+		}
+	}
+
+	&__close-form {
+		margin: 0;
+	}
+}
+
+// =========================================================================
+// Front end: the modal.
+// =========================================================================
+// `dialog.` raises specificity above the theme's layout rules, which would
+// otherwise add margins and a max-width when this sits in a template part.
+dialog.wbg-content-popup {
+	box-sizing: border-box;
+	position: fixed;
+	inset: 0;
+	width: min(var(--wbg-content-popup-width), calc(100vw - 2rem));
+	max-width: none;
+	max-height: calc(100dvh - 2rem);
+	margin: auto;
+	padding: var(--wbg-content-popup-padding);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: var(--wbg-content-popup-radius);
+	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.25);
+	// Used if the colors are cleared in the sidebar (block.json defaults
+	// to cream and darker-green).
+	background-color: var(--wp--preset--color--cream, #fbf8ef);
+	color: var(--wp--preset--color--darker-green, #2f3324);
+
+	&:not([open]) {
+		display: none;
+	}
+
+	&::backdrop {
+		background-color: var(--wbg-content-popup-backdrop);
+	}
+
+	// Fade and rise in.
+	&[open] {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 0.25s ease,
+			transform 0.25s ease;
+
+		@starting-style {
+			opacity: 0;
+			transform: translateY(1rem);
+		}
+	}
+
+	&[open]::backdrop {
+		opacity: 1;
+		transition: opacity 0.25s ease;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&[open],
+		&[open]::backdrop {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 600px) {
+		--wbg-content-popup-padding: var(--wp--preset--spacing--32, 2rem);
+	}
+}
+
+// Keep the open popup centred on screen. The popup sits in the footer
+// template part, whose block-gap rules (e.g. `body .is-layout-flow > * + *`)
+// give it a top margin that pushes it down. `:root …[open]` is more specific
+// than those, without needing !important.
+:root dialog.wbg-content-popup[open] {
+	position: fixed;
+	inset: 0;
+	height: fit-content;
+	margin: auto;
+}
+
+// Stop the page scrolling behind the open popup.
+html:has(dialog.wbg-content-popup[open]) {
+	overflow: hidden;
+}
+
+// =========================================================================
+// Editor preview.
+// =========================================================================
+.wbg-content-popup.is-editor-preview {
+	box-sizing: border-box;
+	max-width: var(--wbg-content-popup-width);
+	margin-inline: auto;
+	// Block supports put padding and colors on this wrapper in the editor,
+	// so it doubles as the panel.
+	padding: var(--wbg-content-popup-padding);
+	padding-top: 0;
+	border: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+	border-radius: var(--wbg-content-popup-radius);
+	background-color: var(--wp--preset--color--cream, #fbf8ef);
+	color: var(--wp--preset--color--darker-green, #2f3324);
+
+	&.is-disabled .wbg-content-popup__panel {
+		opacity: 0.5;
+	}
+
+	.wbg-content-popup__editor-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		margin-bottom: var(--wp--preset--spacing--24, 1.5rem);
+		padding: 0.5rem 0;
+		border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+		font-family:
+			-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+
+	.wbg-content-popup__editor-title {
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.wbg-content-popup__editor-status {
+		opacity: 0.75;
+	}
+
+	.components-notice {
+		margin: 0 0 1rem;
+	}
+
+	.wbg-content-popup__panel {
+		position: relative;
+	}
+
+	// The X is only a picture in the editor.
+	.wbg-content-popup__close {
+		top: calc(var(--wbg-content-popup-close-size) * -0.25);
+		right: calc(var(--wbg-content-popup-close-size) * -0.25);
+		pointer-events: none;
+		opacity: 0.6;
+	}
+}

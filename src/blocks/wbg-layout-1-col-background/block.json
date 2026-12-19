@@ -99,6 +99,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": ["wbg-layout-1-col-background__col"],
 		"html": false,
 		"background": {
 			"backgroundImage": true,

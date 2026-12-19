@@ -41,7 +41,6 @@
 		}
 	},
 	"supports": {
-		"wbgReveal": false,
 		"html": false,
 		"reusable": false
 	},

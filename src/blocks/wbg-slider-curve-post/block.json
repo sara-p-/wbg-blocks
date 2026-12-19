@@ -83,6 +83,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
 		"html": false,
 		"align": false,
 		"spacing": {

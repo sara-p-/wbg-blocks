@@ -141,6 +141,10 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": [
+			"wbg-slider-curve-images-parent__title-row",
+			"wbg-slider-curve-images-parent__row"
+		],
 		"html": false,
 		"color": {
 			"background": true,

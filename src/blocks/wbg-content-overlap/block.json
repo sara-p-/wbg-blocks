@@ -122,6 +122,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": ["wbg-content-overlap__media", "wbg-content-overlap__content"],
 		"html": false,
 		"align": false,
 		"color": {

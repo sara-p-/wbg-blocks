@@ -47,6 +47,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": "wbg-content-pill-image__pill",
 		"html": false,
 		"color": {
 			"background": true,

@@ -36,6 +36,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
 		"html": false,
 		"multiple": false,
 		"customClassName": false,

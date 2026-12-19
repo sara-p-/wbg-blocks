@@ -161,7 +161,7 @@
 		}
 	},
 	"supports": {
-		"wbgReveal": false,
+		"wbgReveal": "wbg-content-panel__content",
 		"html": false,
 		"align": false,
 		"color": {

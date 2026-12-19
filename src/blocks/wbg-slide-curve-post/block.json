@@ -22,7 +22,6 @@
 		"viewportWidth": 1400
 	},
 	"supports": {
-		"wbgReveal": false,
 		"html": false
 	},
 	"textdomain": "wbg-blocks",

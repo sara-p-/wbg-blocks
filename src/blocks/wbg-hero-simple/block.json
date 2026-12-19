@@ -82,6 +82,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": "wbg-hero-simple__content",
 		"html": false,
 		"color": {
 			"background": true,

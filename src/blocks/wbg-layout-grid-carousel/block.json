@@ -193,6 +193,8 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
+
 		"html": false,
 		"color": {
 			"background": true,

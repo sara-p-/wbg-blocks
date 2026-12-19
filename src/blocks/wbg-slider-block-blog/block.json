@@ -110,6 +110,8 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
+
 		"html": false,
 		"align": false,
 		"layout": false,

@@ -74,6 +74,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": "wbg-content-accordion-styled__media",
 		"html": false,
 		"align": false,
 		"color": {

@@ -10,6 +10,9 @@
  * property here is opacity, transform or clip-path, so scrolling never
  * triggers layout. Before view.js runs, the fallbacks give the start state.
  *
+ * The poster <img> (front end only) sits under the video with the same
+ * size and transform. The video fades in over it once it is playing.
+ *
  * Design: the pill is 885 × 388 with a 194px radius on desktop (narrower
  * only if the screen itself is narrower). On small screens it turns
  * vertical: the screen's width minus 60px on each side, in the mockup's
@@ -406,10 +409,15 @@ $wbg-hero-moving-outline-hover-background: var(--wp--preset--color--dark-green);
 			}
 		}
 
-		.wbg-hero-moving__video {
+		// The poster <img> sits under the video and moves with it, so it
+		// fills the frame the same way whenever the video isn't showing.
+		.wbg-hero-moving__video,
+		.wbg-hero-moving__poster {
+			display: block;
 			position: absolute;
 			inset: 0;
 			width: 100%;
+			max-width: none;
 			height: 100%;
 			object-fit: cover;
 			// Both the move and the scale track the clip-path's edges, so the
@@ -421,6 +429,17 @@ $wbg-hero-moving-outline-hover-background: var(--wp--preset--color--dark-green);
 				)
 				scale(calc(1 - (1 - var(--wbg-video-scale, 1)) * var(--wbg-p-frame, 0)));
 			will-change: transform;
+		}
+
+		// Hidden until it is actually playing (view.js), so the poster shows
+		// while it loads and whenever it doesn't play.
+		.wbg-hero-moving__video {
+			opacity: 0;
+			transition: opacity 0.4s ease;
+		}
+
+		&.is-video-playing .wbg-hero-moving__video {
+			opacity: 1;
 		}
 
 		.wbg-hero-moving__subheading {

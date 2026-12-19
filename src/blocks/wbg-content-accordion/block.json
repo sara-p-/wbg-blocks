@@ -55,6 +55,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": "wbg-content-accordion__container",
 		"html": false,
 		"align": false,
 		"spacing": {

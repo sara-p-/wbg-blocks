@@ -57,6 +57,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": "wbg-content-headline__heading",
 		"html": false,
 		"color": {
 			"background": true,

@@ -92,6 +92,10 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": [
+			"wbg-content-overlay-2-col__wrapper",
+			"wbg-content-overlay-2-col__media"
+		],
 		"html": false,
 		"color": {
 			"background": true,

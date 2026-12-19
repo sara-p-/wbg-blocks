@@ -31,6 +31,8 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
+
 		"html": false,
 		"align": false,
 		"anchor": true,

@@ -2,8 +2,11 @@
 /**
  * Fade-up reveal animation for wbg-blocks on the front end.
  *
- * To turn the animation off for a block, add this to its block.json:
- *   "supports": { "wbgReveal": false }
+ * Control per block in block.json under "supports":
+ *   (not set)                             → animate the whole block (default)
+ *   "wbgReveal": false                    → don't animate this block
+ *   "wbgReveal": "some-class"             → animate children with that class instead
+ *   "wbgReveal": [ "class-a", "class-b" ] → animate children with any of these classes
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,14 +22,31 @@ add_filter( 'render_block', function ( $html, $block ) {
         return $html;
     }
 
-    // Skip blocks that opt out in block.json.
-    $type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
-    if ( $type && isset( $type->supports['wbgReveal'] ) && false === $type->supports['wbgReveal'] ) {
+    $type   = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
+    $reveal = $type->supports['wbgReveal'] ?? true;
+
+    // Opted out entirely.
+    if ( false === $reveal ) {
         return $html;
     }
 
-    // Add the class to the block's outer element.
     $p = new WP_HTML_Tag_Processor( $html );
+
+    // Animate matching children instead of the block itself.
+    if ( is_string( $reveal ) || is_array( $reveal ) ) {
+        $classes = array_filter( (array) $reveal );
+        while ( $p->next_tag() ) {
+            foreach ( $classes as $class ) {
+                if ( $p->has_class( $class ) ) {
+                    $p->add_class( 'reveal' );
+                    break;
+                }
+            }
+        }
+        return $p->get_updated_html();
+    }
+
+    // Default: animate the block's outer element.
     if ( $p->next_tag() ) {
         $p->add_class( 'reveal' );
     }
@@ -53,4 +73,5 @@ add_action( 'wp_enqueue_scripts', function () {
         filemtime( $base_path . $js ),
         [ 'strategy' => 'defer' ]
     );
+    wp_add_inline_script( 'wbg-reveal', "document.documentElement.classList.add('js');", 'before' );
 } );

@@ -28,6 +28,7 @@
 		}
 	},
 	"supports": {
+		"wbgReveal": false,
 		"html": false,
 		"customClassName": false,
 		"color": {

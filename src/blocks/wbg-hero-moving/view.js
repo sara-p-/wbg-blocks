@@ -13,6 +13,12 @@
  * Reduced motion: the layout switches between the two states at a scroll
  * point with a short cross-fade instead of moving, and the video does not
  * autoplay (the visitor can still press play).
+ *
+ * Loading (LCP): the poster <img> is the page's largest element. The video
+ * doesn't start downloading until the page's load event, so on slow
+ * connections it doesn't compete with the poster for bandwidth. The video
+ * stays transparent until it is actually playing (.is-video-playing), so
+ * the poster shows until then. Without a poster, the video starts at once.
  */
 
 const linear = (t) => t;
@@ -46,6 +52,7 @@ class HeroMoving {
 		this.wrapper = el.querySelector(".wbg-hero-moving__wrapper");
 		this.pill = el.querySelector(".wbg-hero-moving__pill");
 		this.video = el.querySelector(".wbg-hero-moving__video");
+		this.poster = el.querySelector(".wbg-hero-moving__poster");
 		this.toggle = el.querySelector(".wbg-hero-moving__toggle");
 
 		this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,6 +64,8 @@ class HeroMoving {
 		this.inView = false;
 		this.ticking = false;
 		this.measureQueued = false;
+		// False until the page has loaded (see setUpVideo).
+		this.videoAllowed = false;
 		this.userPaused = this.reducedMotion.matches || this.saveData;
 
 		this.onScroll = this.onScroll.bind(this);
@@ -282,21 +291,40 @@ class HeroMoving {
 			return;
 		}
 
-		if (!this.userPaused) {
-			this.video.preload = "auto";
-		}
+		// Reveal the video only once it has a frame on screen. Until then the
+		// poster underneath shows through.
+		this.video.addEventListener(
+			"playing",
+			() => this.el.classList.add("is-video-playing"),
+			{ once: true },
+		);
 
 		if (this.toggle) {
 			this.toggle.hidden = false;
 			this.toggle.addEventListener("click", () => {
 				this.userPaused = !this.userPaused;
+				// A visitor who presses play shouldn't have to wait for the
+				// rest of the page.
+				this.videoAllowed = true;
 				this.updateToggle();
 				this.syncPlayback();
 			});
 			this.updateToggle();
 		}
 
-		this.syncPlayback();
+		const allowVideo = () => {
+			this.videoAllowed = true;
+			if (!this.userPaused) {
+				this.video.preload = "auto";
+			}
+			this.syncPlayback();
+		};
+
+		if (!this.poster || document.readyState === "complete") {
+			allowVideo();
+		} else {
+			window.addEventListener("load", allowVideo, { once: true });
+		}
 	}
 
 	syncPlayback() {
@@ -304,7 +332,8 @@ class HeroMoving {
 			return;
 		}
 
-		const shouldPlay = this.inView && !this.userPaused && !document.hidden;
+		const shouldPlay =
+			this.videoAllowed && this.inView && !this.userPaused && !document.hidden;
 
 		if (shouldPlay && this.video.paused) {
 			const playing = this.video.play();

@@ -51,14 +51,58 @@ if ( '' === $wbg_video_mime || ! str_starts_with( $wbg_video_mime, 'video/' ) ) 
 	$wbg_video_mime = 'video/mp4';
 }
 
-// Poster: shown before the video plays, and instead of it when it doesn't
-// autoplay (reduced motion, data saver).
+// Poster: a real <img> behind the video rather than the video's `poster`
+// attribute, which can't be responsive. With srcset the browser picks a
+// size that fits the screen, and fetchpriority="high" starts it early.
+// This image is usually the page's LCP element.
+//
+// The video stays transparent until it is actually playing (view.js adds
+// .is-video-playing), so the poster also shows whenever the video doesn't
+// play: reduced motion, data saver, or autoplay refused.
+//
+// `skip-lazy` tells lazy-load plugins (EWWW, WP Rocket and others) to leave
+// it alone.
 $wbg_poster     = $attributes['poster'] ?? array();
 $wbg_poster_id  = absint( $wbg_poster['id'] ?? 0 );
-$wbg_poster_url = $wbg_poster_id ? wp_get_attachment_image_url( $wbg_poster_id, '2048x2048' ) : '';
+$wbg_poster_tag = '';
 
-if ( ! $wbg_poster_url && ! empty( $wbg_poster['url'] ) ) {
-	$wbg_poster_url = $wbg_poster['url'];
+if ( $wbg_poster_id ) {
+	$wbg_poster_meta  = wp_get_attachment_metadata( $wbg_poster_id );
+	$wbg_poster_w     = absint( $wbg_poster_meta['width'] ?? 0 );
+	$wbg_poster_h     = absint( $wbg_poster_meta['height'] ?? 0 );
+	$wbg_poster_sizes = '100vw';
+
+	// The poster covers the full-screen stage. On screens taller than its
+	// proportions (phones), it is cropped at the sides, so it is drawn wider
+	// than the screen: the screen height times its aspect ratio.
+	if ( $wbg_poster_w && $wbg_poster_h ) {
+		$wbg_poster_sizes = sprintf(
+			'(max-aspect-ratio: %1$d/%2$d) %3$.2fvh, 100vw',
+			$wbg_poster_w,
+			$wbg_poster_h,
+			100 * $wbg_poster_w / $wbg_poster_h
+		);
+	}
+
+	$wbg_poster_tag = wp_get_attachment_image(
+		$wbg_poster_id,
+		'full',
+		false,
+		array(
+			'alt'           => '',
+			'class'         => 'wbg-hero-moving__poster skip-lazy',
+			'sizes'         => $wbg_poster_sizes,
+			'loading'       => 'eager',
+			'fetchpriority' => 'high',
+		)
+	);
+}
+
+if ( '' === $wbg_poster_tag && ! empty( $wbg_poster['url'] ) ) {
+	$wbg_poster_tag = sprintf(
+		'<img class="wbg-hero-moving__poster skip-lazy" src="%s" alt="" loading="eager" fetchpriority="high" />',
+		esc_url( $wbg_poster['url'] )
+	);
 }
 
 // Overlapping image: decorative, so alt is always empty. It is shown at a
@@ -137,9 +181,12 @@ $wbg_wrapper_attributes = get_block_wrapper_attributes(
 <div <?php echo $wbg_wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
   <div class="wbg-hero-moving__stage">
     <div class="wbg-hero-moving__media" aria-hidden="true">
+      <?php echo $wbg_poster_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
       <?php if ( '' !== $wbg_video_url ) : ?>
-      <video class="wbg-hero-moving__video" muted loop playsinline preload="metadata" disablepictureinpicture
-        disableremoteplayback<?php echo $wbg_poster_url ? ' poster="' . esc_url( $wbg_poster_url ) . '"' : ''; ?>>
+      <?php // preload="none": nothing downloads until view.js starts the video, after the poster has loaded. ?>
+      <video class="wbg-hero-moving__video" muted loop playsinline preload="none" disablepictureinpicture
+        disableremoteplayback>
         <source src="<?php echo esc_url( $wbg_video_url ); ?>" type="<?php echo esc_attr( $wbg_video_mime ); ?>" />
       </video>
       <?php endif; ?>
